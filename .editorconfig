@@ -1,0 +1,44 @@
+# 知时项目统一编码风格（2026-12-20 补）
+# 目的：让不同编辑器/IDE 打开仓库时行为一致，避免缩进与换行符在 diff 里打架。
+# 说明：本文件只是「约定」，不参与构建；由编辑器自动读取。
+# 现状（2026-12-20 实测，已跟踪文本文件）：LF 230 / CRLF 91 / 混合 7（其中 3 个是构建产物 html）。
+#   → `end_of_line = lf` 是**目标约定**，本轮不做批量行尾转换（否则 91 个文件整文件 diff，评审读不了）；
+#     新增文件按 LF 写，已存在的 CRLF 文件等下次真改到它时自然归一。
+
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 2
+
+# ---- 小程序前端 / 工具脚本：仓库实测 2 空格缩进 ----
+[*.{js,mjs,cjs,json,wxml,wxss,html,css,md,yml,yaml}]
+indent_style = space
+indent_size = 2
+
+# ---- Python：仓库实测 4 空格缩进（PEP 8）----
+[*.py]
+indent_style = space
+indent_size = 4
+max_line_length = 100
+
+# ---- 生成物与人工文档不强制行宽 ----
+[*.md]
+max_line_length = off
+trim_trailing_whitespace = false
+
+# ---- 锁文件 / 生成数据：不做空白清理，避免无意义 diff ----
+[{package-lock.json,web/zhishi-data.js,web/rawdata.html}]
+trim_trailing_whitespace = false
+insert_final_newline = false
+
+# ---- 二进制与归档 ----
+[*.{pptx,docx,zip,png,jpg,jpeg,gif,mp4,pdf}]
+charset = unset
+end_of_line = unset
+insert_final_newline = unset
+trim_trailing_whitespace = unset
