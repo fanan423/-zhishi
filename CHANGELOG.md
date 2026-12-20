@@ -11,7 +11,10 @@
 - **官方三件套过期**：`dist/<前缀>+访问入口.zip` 与 `<前缀>+提交总包.zip` 里的 `知时_可用版.html` 还是
   19:31 旧版（34 条 `"llm":`、无 DeepSeek-V3），根目录已是 21:11 版（41 条）。根因是最近一次 daily
   用 `options.pack=false` 跳过了 ⑭/⑭½ 两步。重跑 `pack_submission.py --sid 26114015 --team 知时队 --video …`
-  后，包内 6 个 html 与根目录**逐字节一致**（可用版 sha `a8c8db1a0ffb`、41 条 llm、17 处 DeepSeek-V3）。
+  后，包内 4 个入口 html 与根目录**逐字节一致**（`知时_可用版.html` sha `9c5d906507af` / 586525 B、
+  41 条 `"llm":`、17 处 DeepSeek-V3；`知时.html` `35c2cb52bc16`；`知时_在线版.html` `764291d1a15a`；
+  `知时_演示版.html` `1657f66f2c3c`）。重打后 `访问入口.zip` 2256778 B / 193 entries，
+  `提交总包.zip` 67083079 B。
 - **`check_submission.py` 污染 docs/**：它内部以无 `--sid` 方式重跑 `export_docx.py`，会把
   `docs/项目说明文档_知时.docx` 覆盖回「（待填）」封面、冲掉人工填好的学号。改为导出到
   `.cache/_docx_check` 验收 —— **自检只读产物、不改产物**。
