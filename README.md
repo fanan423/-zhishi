@@ -16,12 +16,12 @@ GitHub 仓库：<https://github.com/fanan423/-zhishi> · 更新日志：[CHANGEL
 
 | 维度 | 当前实测口径 |
 |---|---|
-| 通知池 | **130 条**（124 条带 `real:true` 与官网原文链接，覆盖 13 类来源单位） |
-| 真实采集 | **121 条**（注册表 20 个源：11 成功 / 8 被 WAF 拦截并如实记录 / 1 保留） |
-| 大模型理解层 | 构建期真调 **36/36**，提示词 v1.1.0，46 条结构化产物回流 |
-| AI 推荐层 | 构建期真调 **22/22**，提示词 v1.0.0，注入实用版；**双击一键启动即可实时真调** |
-| 在线真后端 | 免密钥云端大模型实时推荐 + 云数据库画像/留痕；浏览器实测 `workbuddy-cloud`、`ok_count=3/3` |
-| 自检 | `run_all.js` **27/27** · 交叉校验 **73/73** · 接口自检 **91/91** |
+| 通知池 | **149 条**（143 条带 `real:true` 与官网原文链接，覆盖 11 类来源单位；含 6 条演示样例） |
+| 真实采集 | **140 条**（2026-12-20 重采；注册表 20 个源：11 成功 / 8 被 WAF 拦截并如实记录 / 1 保留） |
+| 大模型理解层 | 构建期真调 **36/36**，提示词 v1.1.0，**34 条**结构化产物回流（25 条经 URL 重映射 + 9 条手录） |
+| AI 推荐层 | 构建期真调 **22/22**，提示词 v1.0.0，注入实用版（快照保留仍可定位的 10 条）；**双击一键启动即可实时真调** |
+| 在线真后端 | 免密钥云端大模型实时推荐 + 云数据库留痕；画像只存浏览器本地、不上云；浏览器实测 `workbuddy-cloud`、`ok_count=3/3` |
+| 自检 | `run_all.js` **32/32** · 网页版 **56/56** + 引文定位 **329/329** · 接口自检 **87/87** |
 
 **架构边界（答辩务必说清）**：理解层与推荐层都真调了大模型，但有三条互不污染的形态——
 
@@ -33,6 +33,15 @@ GitHub 仓库：<https://github.com/fanan423/-zhishi> · 更新日志：[CHANGEL
 
 ---
 
+## 近期优化（2026-12-18 · 管理员定向推送上线）
+
+- **管理员定向推送**：新增 `知时_管理后台.html`，管理员可按**身份 / 年级 / 学院**向特定人群定向发送通知，用户端「通知」页顶部即达，带已读回执与送达统计。
+  - 数据链路：管理后台 → 云函数 `zs_admin_push_publish`（服务端口令校验）→ `zs_admin_push` 表 → 用户端拉取 + 本地画像匹配。
+  - 安全边界：发布口令只由管理员持有，仅随请求在服务端比对，不进前端代码、不进仓库；已读回执仅匿名 `client_id`，无任何身份数据。
+  - 离线版零污染：演示版 / 参赛可用版无 `ZS_CLOUD`，管理员区块整体不渲染，断网可演不受影响。
+  - 管理后台在线入口：<https://zhishi-06927.app.workbuddy.host/admin.html?sharecode=F7FFH6SCQF>（需管理员口令）。
+- 本轮全部改动后 `npm run checks` 仍为 **32/32**。
+
 ## 近期优化（2026-11-21 · 借鉴 GitHub 开源项目）
 
 - **日历导出 `.ics`**：日历页一键导出有截止的事项，可导入系统日历。
@@ -43,7 +52,7 @@ GitHub 仓库：<https://github.com/fanan423/-zhishi> · 更新日志：[CHANGEL
 - **实用版实时 AI**：一键启动 + 自备 API Key（OpenAI 兼容）优先 / WorkBuddy SDK 兜底 / 规则降级三通道，服务端代理、密钥不下发浏览器、来源如实标注。用法见 [`docs/实用版实时AI_使用说明.md`](docs/实用版实时AI_使用说明.md)。
 - **在线真后端（本次新增）**：独立 `知时_在线版.html` 接入免密钥云大模型 + 云数据库，部署于保留域名；演示版与参赛可用版零污染，继续断网可演。用法见 [`docs/在线真后端_使用说明.md`](docs/在线真后端_使用说明.md)。
 
-调研对象、借鉴点与不采纳理由见 [`docs/GitHub借鉴与优化说明.md`](docs/GitHub借鉴与优化说明.md)；逐次变更见 [`CHANGELOG.md`](CHANGELOG.md)。全部改动后 `npm run checks` 仍为 **27/27**。
+调研对象、借鉴点与不采纳理由见 [`docs/GitHub借鉴与优化说明.md`](docs/GitHub借鉴与优化说明.md)；逐次变更见 [`CHANGELOG.md`](CHANGELOG.md)。全部改动后 `npm run checks` 仍为 **32/32**。
 
 ---
 
@@ -59,7 +68,7 @@ GitHub 仓库：<https://github.com/fanan423/-zhishi> · 更新日志：[CHANGEL
 
 **要实时调用大模型**：
 
-- **不想配环境**：直接打开 [在线真后端入口](https://zhishi-06927.app.workbuddy.host/?sharecode=F7FFH6SCQF)，云端免密钥大模型实时推荐，页面自动写画像与留痕。
+- **不想配环境**：直接打开 [在线真后端入口](https://zhishi-06927.app.workbuddy.host/?sharecode=F7FFH6SCQF)，云端免密钥大模型实时推荐，页面写运行留痕（画像只存你本机浏览器）。
 - **想在本机跑**：双击 **`一键启动_AI版.bat`**（配置见 [实用版实时 AI 使用说明](docs/实用版实时AI_使用说明.md)），网页会自动连本机服务，AI 推荐由服务端实时真调。
 
 小程序：`miniprogram/` 目录用微信开发者工具「导入项目」即可；`小程序预览.html` 可在浏览器看十页预览。
@@ -83,7 +92,7 @@ GitHub 仓库：<https://github.com/fanan423/-zhishi> · 更新日志：[CHANGEL
 
 ```bash
 npm install                 # jsdom + 云端 SDK（SDK 来自 npmmirror）
-npm run checks              # 一键全量自检（27 个守卫）
+npm run checks              # 一键全量自检（32 个守卫）
 npm run agent               # 智能体运行器（规则版，本地不调模型）
 npm run agent:llm            # 真调大模型理解（需 config/cloud.local.json 凭证）
 ```
@@ -110,7 +119,7 @@ node tools/agent/build_ai_snapshot.js  # 构建期真调模型产出 AI 推荐�
 | `miniprogram/` | 微信小程序源码（十页 + utils） |
 | `web/` | 数据层与逻辑层（`zhishi-data.js` / `zhishi-core.js` / `zhishi-agent.js` / `zhishi-ai.js` / `zhishi-cloud.js`） |
 | `tools/` | 采集、理解、导出、打包工具集，见 [`tools/README.md`](tools/README.md) |
-| `tools/checks/` | 27 个校验脚本，`run_all.js` 一键总账 |
+| `tools/checks/` | 32 个校验脚本，`run_all.js` 一键总账 |
 | `tools/agent/` | 智能体服务端（`/api/recommend` 等）、提示词、推荐引擎 |
 | `config/cloud.example.json` | 云端配置模板（真实凭证 `cloud.local.json` **不入库**） |
 | `config/cloud.service.json` | 在线真后端的公开配置（endpoint / publishableKey，不含密钥） |

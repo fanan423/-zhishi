@@ -1,0 +1,64 @@
+<Slide style={{ width: 1280, height: 720, background: '#FFFFFF', padding: 0, fontFamily: 'Arial', eaFontFamily: 'Microsoft YaHei' }}>
+  <Box style={{ position: 'relative', width: 1280, height: 720 }}>
+    <Box style={{ position: 'absolute', top: 0, left: 0, width: 1280, height: 56, background: '#00653E' }} />
+    <Box style={{ position: 'absolute', top: 56, left: 60, width: 1160, height: 1, background: '#D6E0DB' }} />
+    <Image src="assets/ahau_logo.png" style={{ position: 'absolute', top: 660, right: 96, width: 34, height: 34, opacity: 0.9 }} />
+
+    <Box style={{ position: 'absolute', top: 70, left: 60, width: 1160, height: 62 }}>
+      <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+        <Box style={{ width: 6, height: 34, background: '#F3AE00', borderRadius: 3 }} />
+        <Text style={{ fontSize: 34, color: '#00653E', fontWeight: 'bold' }}>工作逻辑 · 匹配与提醒：谁该被打扰</Text>
+      </Box>
+      <Text style={{ fontSize: 15, color: '#6B7C76', marginTop: 4 }}>同一份档案只算一个数；有理由才推送，其余静默进流</Text>
+    </Box>
+
+    <Box style={{ position: 'absolute', top: 150, left: 60, width: 560, height: 306, padding: 18, background: '#F7FAF8', border: '1px solid #D6E0DB', borderTop: '5px solid #E77844', borderRadius: 10 }}>
+      <Text style={{ fontSize: 19, color: '#00653E', fontWeight: 'bold' }}>3 匹配层 · 谁和我有关</Text>
+      <Box style={{ gap: 8, marginTop: 12 }}>
+        <Box style={{ padding: '8px 10px', background: '#E9F3EE', borderRadius: 6 }}>
+          <Text style={{ fontSize: 15, color: '#00653E', fontWeight: 'bold' }}>学院归属</Text>
+          <Text style={{ fontSize: 14, color: '#4A5A54', lineHeight: 1.4, marginTop: 2 }}>院网通知只推本院；没填学院、明写全校、来源认不出 → 一律放行</Text>
+        </Box>
+        <Box style={{ padding: '8px 10px', background: '#E9F3EE', borderRadius: 6 }}>
+          <Text style={{ fontSize: 15, color: '#00653E', fontWeight: 'bold' }}>学历层次</Text>
+          <Text style={{ fontSize: 14, color: '#4A5A54', lineHeight: 1.4, marginTop: 2 }}>本科 / 研究生 / 教职工分层判；先剔除「本科教学检查」这类组合词再判</Text>
+        </Box>
+        <Box style={{ padding: '8px 10px', background: '#E9F3EE', borderRadius: 6 }}>
+          <Text style={{ fontSize: 15, color: '#00653E', fontWeight: 'bold' }}>同 URL 去重</Text>
+          <Text style={{ fontSize: 14, color: '#4A5A54', lineHeight: 1.4, marginTop: 2 }}>采集池与手录撞同一篇只留一条，列表里不出现两张一样的卡</Text>
+        </Box>
+      </Box>
+      <Text style={{ fontSize: 14, color: '#6B7C76', marginTop: 10 }}>与小程序同一套判定：一个档案只有一个数</Text>
+    </Box>
+
+    <Box style={{ position: 'absolute', top: 150, left: 644, width: 576, height: 306, padding: 18, background: '#00653E', borderRadius: 10 }}>
+      <Text style={{ fontSize: 19, color: '#FFFFFF', fontWeight: 'bold' }}>4 提醒层 · 什么时候才打扰</Text>
+      <Box style={{ marginTop: 12, flexDirection: 'row', alignItems: 'flex-end', gap: 10 }}>
+        <Text style={{ fontSize: 48, color: '#F3AE00', fontWeight: 'bold' }}>42</Text>
+        <Text style={{ fontSize: 16, color: '#E9F3EE', marginBottom: 8 }}>知时指数 · 有几件要留意</Text>
+      </Box>
+      <Text style={{ fontSize: 14, color: '#BFD9CC', marginTop: 2 }}>只看还没截止的条目：今天 1 条 · 三天内 1 条 · 一周内 1 条 · 共 21 条</Text>
+      <Box style={{ marginTop: 14, gap: 8 }}>
+        <Text style={{ fontSize: 15, color: '#FFFFFF', lineHeight: 1.5 }}>分箱：今天要办 1 · 三天内 1 · 一周内 1 · 本月内 2 · 长期有效 16</Text>
+        <Text style={{ fontSize: 15, color: '#FFFFFF', lineHeight: 1.5 }}>只有「今天 / 三天内」才推：2 条打扰，19 条静默进流</Text>
+        <Text style={{ fontSize: 15, color: '#E9F3EE', lineHeight: 1.5 }}>每条推送列出带权重的理由：还剩 3 天 · 你关注了奖助学金 · 可参与</Text>
+      </Box>
+      <Text style={{ fontSize: 14, color: '#F3AE00', marginTop: 12 }}>打扰是有成本的——所以必须给得出理由</Text>
+    </Box>
+
+    <Box style={{ position: 'absolute', top: 470, left: 60, width: 1160, height: 100, padding: '14px 18px', background: '#0E2B20', borderRadius: 10 }}>
+      <Text style={{ fontSize: 13, color: '#9FC9B6' }}>web/zhishi-core.js · 知时指数：条数不堆分，只算临近截止的那几条</Text>
+      <Text style={{ fontSize: 15, color: '#D8EFE2', marginTop: 8 }}>var raw = now * 10 + d3 * 7 + week * 3;</Text>
+      <Text style={{ fontSize: 15, color: '#D8EFE2' }}>var score = Math.round(100 * (1 - Math.exp(-raw / 60)));   // 压缩到 0-100，条数再多也不顶格</Text>
+    </Box>
+
+    <Box style={{ position: 'absolute', top: 582, left: 60, width: 1160, height: 46, justifyContent: 'center' }}>
+      <Text style={{ fontSize: 19, color: '#00653E', fontWeight: 'bold', textAlign: 'center' }}>21 条与我有关，只打扰 2 条——其余 19 条安静地躺在流里</Text>
+    </Box>
+
+    <Box style={{ position: 'absolute', top: 670, left: 60, width: 1160, flexDirection: 'row', justifyContent: 'space-between' }}>
+      <Text style={{ fontSize: 14, color: '#6B7C76' }}>知时 · 安农校园信息雷达</Text>
+      <Text style={{ fontSize: 14, color: '#00653E' }}>05</Text>
+    </Box>
+  </Box>
+</Slide>

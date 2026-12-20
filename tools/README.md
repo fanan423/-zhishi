@@ -160,6 +160,11 @@ node tools\serve.js 8420 . 知时门户.html
 
 ## 一、一次性跑完整个流程（最常用）
 
+> **★ 现在只要一条命令**：`node tools/run_daily_update.js`（或双击根目录 `每日更新.bat`）。
+> 它把下面这一长串按**正确顺序**串好，并加了备份、失败即停、每日报告与幂等保护；
+> 也已经注册成每天 7:30 的定时任务「知时每日数据更新 07:30」。
+> 下面这些分步命令仍然有效 —— 想单独重跑某一步、或要看懂每一步在干什么时用它。
+
 在项目根目录依次执行这些命令即可（Python 路径按你的机器调整）：
 
 ```powershell
@@ -241,7 +246,7 @@ node tools\build_portal.js               # 产出项目根目录 知时门户.ht
 > ```powershell
 > node tools\checks\run_all.js
 > ```
-> 它把 20 个校验脚本按清单跑一遍，末尾给一张总账（哪个过得快、哪个挂了、exit 码多少），
+> 它把 32 个校验脚本按清单跑一遍，末尾给一张总账（哪个过得快、哪个挂了、exit 码多少），
 > 退出码 0 就代表**全部通过**。新增校验脚本时，往 `run_all.js` 顶部 `SUITE` 数组加一行即可。
 
 ---
@@ -300,7 +305,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools\install_agent_task.ps1
 | **静态** | `check_miniprogram.py` / `check_all_pages.py` / `check_links.py` / `check_wxml.py` | 文件齐不齐、字段对不对、页面能不能回总览、wxml 绑定的变量在不在 |
 | **动态·逻辑** | `verify_web.js` / `verify_search.js` | 把逻辑层丢进 `vm` 里跑，断言搜索排序、分组、溯源定位率 |
 | **动态·真渲染** | `check_render.js` | jsdom 真建 DOM、真点「运行智能体」、真在输入框打字回车，抓 JS 报错 |
-| **动态·真运行** | `run_miniprogram.js` | Node 里搭最小 wx 宿主（App/Page/setData 的 data-path 语义），按 `app.json` 加载**十个页面**，驱动 onLoad→onShow→点击→跳转→搜索→溯源→刷新通知列表→问答→日历→订阅关键词，并比对两端分组结果；含主动推送引擎、问答问答引擎、日历、身份过滤、**「各花入各眼」学院归属过滤**、**自定义关键词订阅**、**已读/删除本地状态**与**边界加固回归**（倒计时实时刷新 / 极端输入不崩 / 日历 36 月网格恒等式 / 身份受众不漏推不误杀 / **学院归属：工学院官网通知不推给信院** / 受众抽取定点 / 报送类降权 / tier 与分数自洽 / 过期降权 / 说明类降权 / 远期软信号减半 / 已读删除口径自洽）（502 项） |
+| **动态·真运行** | `run_miniprogram.js` | Node 里搭最小 wx 宿主（App/Page/setData 的 data-path 语义），按 `app.json` 加载**十个页面**，驱动 onLoad→onShow→点击→跳转→搜索→溯源→刷新通知列表→问答→日历→订阅关键词，并比对两端分组结果；含主动推送引擎、问答问答引擎、日历、身份过滤、**「各花入各眼」学院归属过滤**、**自定义关键词订阅**、**已读/删除本地状态**与**边界加固回归**（倒计时实时刷新 / 极端输入不崩 / 日历 36 月网格恒等式 / 身份受众不漏推不误杀 / **学院归属：工学院官网通知不推给信院** / 受众抽取定点 / 报送类降权 / tier 与分数自洽 / 过期降权 / 说明类降权 / 远期软信号减半 / 已读删除口径自洽）（500 项） |
 
 **为什么 `run_miniprogram.js` 值得存在**：小程序代码跑不起来时，
 微信开发者工具只会给你一行红字，看不出是哪一步断的。
@@ -322,7 +327,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools\install_agent_task.ps1
 | `collect_notices.py` | **采集器 v2（注册表驱动 · 可插拔源）**：源清单抽到 `data/sources.json`（10 个启用源 + 1 个预留源），按 `adapter` 名选解析器（`ahau_vsb` / `generic` / `szsn_api`）。主流程只管翻页/去重/落盘，不知道源长什么样。**时效闸门**丢弃早于 `FRESH_AFTER`（2025-01-01）的陈年——日期三源合并（列表日期 > 标题编码日期 `_title_date` > 详情页日期兜底）；**价值过滤**挡掉房产出租/招标采购 + 党政会议新闻（`NONSTUDENT_NEWS`，用精简标题 `_headline` 判定）+ 值班安排表；**同名去重**（`dedup_by_title`，跨源跨栏同稿收口）；`clean_title` 剥离并进标题的正文/日期前缀/「了解更多」按钮文字 | `data/sources.json` + 官网公开页 | `data/notices_real.json`、`notices_app.json`、`notices_merged.json` |
 | `data/sources.json` | **源注册表（配置，非脚本）**：声明每个信息源怎么接——`adapter`（解析器）、`list_url`、`pages`、`per_site`、`audience`、`campus_units`、`enabled`。新增安农二级站只加一条；接数智安农改 `future_sources`。`blocked_sites` 如实记录 WAF 拦截源，`adapters` 定义各模板的解析规则 | — | 被 `collect_notices.py` 读取 |
 | `reclean_titles.py` | **重清洗**：对已采的 `notices_merged.json` 重跑标题清洗 + 标签归一到 9 词表（无需重抓），并自检标签是否越界 | `data/notices_merged.json` | 重写 `notices_merged.json` |
-| `merge_real_into_demo.py` | 把真实数据合并进 Demo 数据池 | `notices_real.json` | `data/notices.json`、`notices_merged.json` |
+| `merge_real_into_demo.py` | ⚠ **已弃用**：只增不删，会把 `data/notices.json` 越积越脏（实测 148 条 / 115 个唯一 id、33 处重复）。**改用 `refresh_demo_pool.py` 全量重建**；本脚本保留仅为兼容历史命令 | `notices_real.json` | `data/notices.json`（不推荐） |
 | `inject_real_into_web.py` | 注入真实数据到网页版 | `notices_merged.json` | `web/index.html` |
 | `inject_real_into_mp.py` | 注入真实数据到小程序（带 `url` 供"去官网看原文"，清控制字符防污染 JSON） | `notices_merged.json` | `miniprogram/data/notices.js` |
 | `inject_digest_into_mp.py` | **理解层（规则版）**：裸原文 → 一句话浓缩 + 要点 + 原文出处 + **受众抽取**（`pick_audience` 从原文读出"针对谁"：学院/年级/班级/考研党员/身份层次；识别"非学生事项（行政/新闻）"、"在职教职工"、"图书馆活动"、"竞赛选拔"）| `notices.js` | 重写 `notices.js`；`RESAMPLE_AUDIENCE=1` 可只重抽受众、保留浓缩 |
@@ -337,6 +342,11 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools\install_agent_task.ps1
 | `show_miniprogram.js` | **小程序真跑预览页生成器**：Node 模拟 wx 宿主把小程序**六页**（首页/搜索/详情/我的/信息源/**推送设置**）数据真跑一遍，渲染成手机外框静态页——第⑥屏含**微信服务通知**（订阅授权真交互 + 演示模式降级）与**提醒时间**（与你相关/已规划提醒/未来 14 天打扰次数 + 按天分组）；`wx.request/login` 做 **fail-fast**，离线时快速失败绝不挂死；生成物计数与真值同源 | `miniprogram/**` | `web/mp-preview.html` |
 | `push_daemon.js` | **后台主动推送**：读档案 → 读通知池 → 判该不该打扰 → 弹系统通知 + 落推送记录（`--install/--uninstall/--status/--dry`） | `miniprogram/data/notices.js`、`tools/push_profile.json`（可选） | `push_out/今日推送.txt`、系统通知 |
 | `serve.js` | **零依赖本地服务器**（没装 python 时的退路）：默认服务 `web/`、首页 `overview.html`；也可传参覆盖根目录与首页（`node tools\serve.js 8420 . 知时门户.html` 服务项目根、首页门户） | — | 127.0.0.1 上的静态服务 |
+| `run_daily_update.js` | **每日整链总控**（每天 7:30 定时任务调的入口）：把「备份上一轮 → 采集 → 标题清洗 → 注入裸原文 → 抽要点 → 清洗标签 → 重抽受众 → 重算 countdown → 记忆/AI 快照按 URL 重映射 → 重建 LLM 基线 → 大模型理解（有 Key 才真调）→ 产物回流 → 导出网页数据 → 重建 Demo 池 → 来源健康度 → 全部 build → KPI 同步 → 两版 zip → 全量自检」按**固定顺序**串起来；**任一步非零退出即停**；`--dry` 只打印不执行、`--skip-collect` 不联网、`--llm-limit N` 限制条数、`--no-build`/`--no-checks`/`--pack` 按需开关 | 见各步 | 各步产物 + `.cache/daily_reports/daily_<日期>__<时间戳>.json` |
+| `llm_check.js` | **大模型接入体检**：按「地址 → 网络 → 密钥 → 模型」四层逐条探并给结论（DNS 解析 / 连通性 / `/v1/models` 状态码 / 真实一次对话），把「到底卡在哪一环」直接说清；`--list` 列出平台可见模型、`--no-chat` 只探前三层不做真实调用（零额度，但会如实标「第 ④ 层未验证」）、`--model X` 临时换模型；校内地址会自动提示「校外需先连 VPN」。⚠️ 默认第 ④ 层那次最小对话**会消耗极少额度** | `config/llm.local.json` 或 `ZHISHI_LLM_*` | 控制台四层结论（不落盘） |
+| `remap_memory_by_url.js` | **id 重编号的解毒剂**：`collect_notices.py` 每轮重编 `real-NNN`，而 `agent_memory.json` 是按 id 存的模型理解结果 → 不重映射就张冠李戴（实测 37 条里 32 条会挂错）。本脚本只认 **URL 归一化 + 标题逐字相等**，把旧键映射到新 id 并刷新 hash；映射不上/标题不符的**如实丢弃**（不挪位、不猜、不补造）；`t20*` 手录原样保留；同时按同样校验重映射 `web/zhishi-ai.js` 的 AI 推荐快照 | `miniprogram/data/notices.js`（新池）+ `--prev` 指定的旧池 | `push_out/agent_memory.json`、`web/zhishi-ai.js` |
+| `refresh_countdowns.js` | **每日重算 countdown**：`countdown` 是「今天离 deadline 还有几天」的派生值，落盘即冻结，日子一走就跟 `deadline` 不符（`check_daydrift`/`check_data_lineage` 会红）。逐条按 id 归属定位 deadline 与 countdown，用**本地日期**现算写回；deadline 缺失/非法写 `null`（不猜）；只改数字、不动其它字符 | `miniprogram/data/notices.js`（`--file` 可换） | 原位写回 |
+| `refresh_demo_pool.py` | **重建 Demo 合并池**（取代只增不删的 `merge_real_into_demo.py`）：从 SSOT（`miniprogram/data/notices.js`）全量重建 `data/notices.json`，字段结构对齐旧池；重复 id 直接中止。旧池曾因只增不删累积到 148 条 / 115 个唯一 id（33 处重复） | `miniprogram/data/notices.js` | `data/notices.json` |
 
 **校验脚本**（在 `tools/checks/`）：
 
@@ -348,7 +358,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools\install_agent_task.ps1
 | `verify_web.js` | 实跑网页版逻辑层，并逐条比对与小程序的数据一致性 |
 | `verify_multisource_push.js` | **多信息源 × 推送端到端**：装 wx 桩，从真实数据出发验六件事——**数据真实性**（真实条目带链接/正文/时间）、**多源性**（来源单位 ≥5）、**定向正确**（工学院官网通知：信院不可见/工学院可见/未填不误杀；图书馆校级全员可见）、**可溯源**（真实推送卡片 100% 带原文链接）、**分档完整**（每张卡片有 0-100 分 + 推送理由）、**自定义关键词订阅**（订「正大杯」→入流 + 带 KW_MATCH 理由 + 仍可溯源 + 不越学院过滤）（25 项） |
 | `check_render.js` | **网页版真渲染**（jsdom）：真点按钮、真打字回车，抓 JS 报错 |
-| `run_miniprogram.js` | **小程序真运行**（Node 模拟 wx 宿主）：十页全跑 + 两端结果比对 + 自查自纠 + 主动推送引擎（**归一化分数 / 理由权重同源 / 机会类加权 / 反馈闭环 / 重复抑制 / 非学生事项剔除 / 报送类 INDIRECT 降权 / 过期 EXPIRED 降权 / 说明类 EXPLAIN_ONLY 降权 / 远期软信号减半**）+ **自定义关键词订阅**（清洗 / 上限 / 命中统计 / 入流 / KW_MATCH / 增删 / 长词优先 / 不越学院过滤）+ **首屏主次梯度**（今日头条卡 heroCard / 梯度流 tieredFeed：**tier 由分数决定**，紧急或高分进中卡）+ **已读/删除本地状态**（readstate：已读标记、隐藏过滤、统计口径自洽、页面级联动）+ 问答问答引擎 + 日历 + **边界加固回归**（倒计时实时刷新 / 极端输入不崩 / 日历 36 月网格恒等式 / 身份受众不漏推不误杀 / 受众抽取定点 / 过期排序 / tier 与分数自洽）（502 项） |
+| `run_miniprogram.js` | **小程序真运行**（Node 模拟 wx 宿主）：十页全跑 + 两端结果比对 + 自查自纠 + 主动推送引擎（**归一化分数 / 理由权重同源 / 机会类加权 / 反馈闭环 / 重复抑制 / 非学生事项剔除 / 报送类 INDIRECT 降权 / 过期 EXPIRED 降权 / 说明类 EXPLAIN_ONLY 降权 / 远期软信号减半**）+ **自定义关键词订阅**（清洗 / 上限 / 命中统计 / 入流 / KW_MATCH / 增删 / 长词优先 / 不越学院过滤）+ **首屏主次梯度**（今日头条卡 heroCard / 梯度流 tieredFeed：**tier 由分数决定**，紧急或高分进中卡）+ **已读/删除本地状态**（readstate：已读标记、隐藏过滤、统计口径自洽、页面级联动）+ 问答问答引擎 + 日历 + **边界加固回归**（倒计时实时刷新 / 极端输入不崩 / 日历 36 月网格恒等式 / 身份受众不漏推不误杀 / 受众抽取定点 / 过期排序 / tier 与分数自洽）（500 项） |
 | `check_app.js` | **单文件应用真运行**（jsdom）：加载 `知时.html`，验八项能力（自主完善档案 / 自动推送 / 自动整合 / 贴明出处 / 主动推送引擎 / 自查自纠 / 问答 / 日历）与交互，含**自定义关键词订阅**（输入框 / chips / 增删 / KW_MATCH 理由 / 入流）、**边界加固回归**（倒计时与今天自洽 / 月份越界夹回 / 问答答案与数据自洽 / 受众匹配 / R2 铁律）、**首屏精简回归**（卡片不再堆「为什么推给你」/有来源与倒计时/首屏不堆分数排名/其余折叠）、**校徽元素**（双圆形 + AAU 展开书页 + 建校 1928）与**排版呼吸感**（字号下限 / 内边距 / 卡片间距）（119 项） |
 | `check_preview.js` | 预览页（`小程序预览.html`）**十三屏**结构 + **一句话卡片墙交互**校验：13 屏元素齐全 + 真实 entries + 高度密度 + 配色变量 + **校徽元素**（双圆形 + AAU 书页 + 田野 + 1928）+ 推送卡片四档色阶 + 问答卡与月历网格 + **卡片墙**（默认只给一句话结论 / 点开把对应屏搬进舞台独占一行 / 收起精确放回原位 / 一次只展开一屏 / 「全部展开」与「一句话总览」双边切换）（212 项） |
 | `check_preview_style.js` | 预览页样式与配色校验：主题变量 + 色阶 + **校徽元素**（双圆形内环 / 书页 / 1928 / 三元素纵向有序不重叠）+ **排版呼吸感**（字号下限 11px / 卡片间距 / 壳高 ≥840px / 列宽 ≥360px / 校徽收敛）+ **推送卡已精简**（不再有理由框）+ **关键词订阅样式**（输入框 / chips / 推荐词）（97 项） |

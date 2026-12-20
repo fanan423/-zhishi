@@ -3,7 +3,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const ROOT = 'D:\\新建文件夹\\Claw\\校园信息雷达\\知时小程序-拖入即可运行';
+const ROOT = path.resolve(__dirname, '..', '..', 'miniprogram');
 
 // ---- 表达式合法性检查（模拟 WXML 的 JS 表达式扫描）----
 // WXML 插值里必须是合法 JS 表达式；这里用 new Function 做宽松校验

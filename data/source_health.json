@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-11-15 20:44:09",
-  "rebuilt_at": "2026-11-15 20:44:09",
+  "generated_at": "2026-12-20 19:03:58",
+  "rebuilt_at": "2026-12-20 21:03:34",
   "policy": "仅公网公开通知页；WAF/登录态不硬闯，如实记录",
   "summary": {
     "total": 20,
@@ -19,13 +19,13 @@
       "url": "http://xslt.ahau.edu.cn/xsbg.htm",
       "status": "ok",
       "note": "已抓取 19 条（翻到第 0 页）",
-      "items": 25,
-      "carried": 6,
+      "items": 37,
+      "carried": 18,
       "stale_dropped": 0,
       "lowval_dropped": 0,
-      "last_ok": "2026-11-15 20:44:09",
+      "last_ok": "2026-12-20 19:03:58",
       "fail_streak": 0,
-      "checked_at": "2026-11-15 20:44:09"
+      "checked_at": "2026-12-20 19:03:58"
     },
     {
       "id": "xslt_fzlt",
@@ -39,9 +39,9 @@
       "carried": 0,
       "stale_dropped": 0,
       "lowval_dropped": 0,
-      "last_ok": "2026-11-15 20:44:09",
+      "last_ok": "2026-12-20 19:03:58",
       "fail_streak": 0,
-      "checked_at": "2026-11-15 20:44:09"
+      "checked_at": "2026-12-20 19:03:58"
     },
     {
       "id": "jwc_wzsy",
@@ -50,14 +50,14 @@
       "column": "通知公告",
       "url": "https://jwc.ahau.edu.cn/xz/wzsy/tzgg.htm",
       "status": "ok",
-      "note": "已抓取 10 条（翻到第 5 页），时效闸门丢弃 43 条陈年",
+      "note": "已抓取 10 条（翻到第 5 页），时效闸门丢弃 49 条陈年",
       "items": 11,
       "carried": 1,
-      "stale_dropped": 43,
+      "stale_dropped": 49,
       "lowval_dropped": 0,
-      "last_ok": "2026-11-15 20:44:09",
+      "last_ok": "2026-12-20 19:03:58",
       "fail_streak": 0,
-      "checked_at": "2026-11-15 20:44:09"
+      "checked_at": "2026-12-20 19:03:58"
     },
     {
       "id": "xgb",
@@ -66,14 +66,14 @@
       "column": "通知公告",
       "url": "https://xgb.ahau.edu.cn/index/tzgg.htm",
       "status": "ok",
-      "note": "已抓取 19 条（翻到第 4 页），时效闸门丢弃 64 条陈年",
+      "note": "已抓取 19 条（翻到第 4 页），时效闸门丢弃 63 条陈年",
       "items": 19,
       "carried": 0,
-      "stale_dropped": 64,
+      "stale_dropped": 63,
       "lowval_dropped": 0,
-      "last_ok": "2026-11-15 20:44:09",
+      "last_ok": "2026-12-20 19:03:58",
       "fail_streak": 0,
-      "checked_at": "2026-11-15 20:44:09"
+      "checked_at": "2026-12-20 19:03:58"
     },
     {
       "id": "lib_news",
@@ -82,14 +82,14 @@
       "column": "新闻公告",
       "url": "https://lib.ahau.edu.cn/bggk/xwgg/qb.htm",
       "status": "ok",
-      "note": "已抓取 14 条（翻到第 3 页），时效闸门丢弃 43 条陈年，价值过滤丢弃 1 条事务文书",
-      "items": 14,
+      "note": "已抓取 15 条（翻到第 3 页），时效闸门丢弃 40 条陈年",
+      "items": 15,
       "carried": 0,
-      "stale_dropped": 43,
-      "lowval_dropped": 1,
-      "last_ok": "2026-11-15 20:44:09",
+      "stale_dropped": 40,
+      "lowval_dropped": 0,
+      "last_ok": "2026-12-20 19:03:58",
       "fail_streak": 0,
-      "checked_at": "2026-11-15 20:44:09"
+      "checked_at": "2026-12-20 19:03:58"
     },
     {
       "id": "lib_act",
@@ -99,13 +99,13 @@
       "url": "https://lib.ahau.edu.cn/hdtz.htm",
       "status": "ok",
       "note": "已抓取 13 条（翻到第 1 页），时效闸门丢弃 7 条陈年",
-      "items": 10,
+      "items": 12,
       "carried": 0,
       "stale_dropped": 7,
       "lowval_dropped": 0,
-      "last_ok": "2026-11-15 20:44:09",
+      "last_ok": "2026-12-20 19:03:58",
       "fail_streak": 0,
-      "checked_at": "2026-11-15 20:44:09"
+      "checked_at": "2026-12-20 19:03:58"
     },
     {
       "id": "gxy",
@@ -114,14 +114,14 @@
       "column": "通知公告",
       "url": "https://gxy.ahau.edu.cn/index/tzgg.htm",
       "status": "ok",
-      "note": "已抓取 11 条（翻到第 5 页），时效闸门丢弃 58 条陈年，价值过滤丢弃 1 条事务文书",
-      "items": 10,
-      "carried": 0,
+      "note": "已抓取 12 条（翻到第 5 页），时效闸门丢弃 58 条陈年",
+      "items": 14,
+      "carried": 2,
       "stale_dropped": 58,
-      "lowval_dropped": 1,
-      "last_ok": "2026-11-15 20:44:09",
+      "lowval_dropped": 0,
+      "last_ok": "2026-12-20 19:03:58",
       "fail_streak": 0,
-      "checked_at": "2026-11-15 20:44:09"
+      "checked_at": "2026-12-20 19:03:58"
     },
     {
       "id": "jgxy",
@@ -130,14 +130,14 @@
       "column": "通知公告",
       "url": "https://jgxy.ahau.edu.cn/index/tzgg.htm",
       "status": "ok",
-      "note": "已抓取 13 条（翻到第 2 页），时效闸门丢弃 16 条陈年，价值过滤丢弃 2 条事务文书",
+      "note": "已抓取 13 条（翻到第 2 页），时效闸门丢弃 18 条陈年，价值过滤丢弃 2 条事务文书",
       "items": 13,
       "carried": 0,
-      "stale_dropped": 16,
+      "stale_dropped": 18,
       "lowval_dropped": 2,
-      "last_ok": "2026-11-15 20:44:09",
+      "last_ok": "2026-12-20 19:03:58",
       "fail_streak": 0,
-      "checked_at": "2026-11-15 20:44:09"
+      "checked_at": "2026-12-20 19:03:58"
     },
     {
       "id": "bwc",
@@ -146,14 +146,14 @@
       "column": "通知公告",
       "url": "https://bwc.ahau.edu.cn/index/tzgg.htm",
       "status": "ok",
-      "note": "已抓取 7 条（翻到第 2 页），时效闸门丢弃 12 条陈年，价值过滤丢弃 2 条事务文书",
-      "items": 7,
+      "note": "已抓取 6 条（翻到第 2 页），时效闸门丢弃 15 条陈年，价值过滤丢弃 3 条事务文书",
+      "items": 6,
       "carried": 0,
-      "stale_dropped": 12,
-      "lowval_dropped": 2,
-      "last_ok": "2026-11-15 20:44:09",
+      "stale_dropped": 15,
+      "lowval_dropped": 3,
+      "last_ok": "2026-12-20 19:03:58",
       "fail_streak": 0,
-      "checked_at": "2026-11-15 20:44:09"
+      "checked_at": "2026-12-20 19:03:58"
     },
     {
       "id": "rsc",
@@ -162,14 +162,14 @@
       "column": "通知公告",
       "url": "https://rsc.ahau.edu.cn/index/tzgg.htm",
       "status": "ok",
-      "note": "已抓取 6 条（翻到第 1 页），时效闸门丢弃 13 条陈年",
-      "items": 6,
+      "note": "已抓取 5 条（翻到第 1 页），时效闸门丢弃 14 条陈年",
+      "items": 5,
       "carried": 0,
-      "stale_dropped": 13,
+      "stale_dropped": 14,
       "lowval_dropped": 0,
-      "last_ok": "2026-11-15 20:44:09",
+      "last_ok": "2026-12-20 19:03:58",
       "fail_streak": 0,
-      "checked_at": "2026-11-15 20:44:09"
+      "checked_at": "2026-12-20 19:03:58"
     },
     {
       "id": "xxb",
@@ -178,14 +178,14 @@
       "column": "通知公告",
       "url": "https://xxb.ahau.edu.cn/index/tzgg.htm",
       "status": "ok",
-      "note": "已抓取 1 条（翻到第 0 页）",
-      "items": 1,
+      "note": "已抓取 3 条（翻到第 0 页）",
+      "items": 3,
       "carried": 0,
       "stale_dropped": 0,
       "lowval_dropped": 0,
-      "last_ok": "2026-11-15 20:44:09",
+      "last_ok": "2026-12-20 19:03:58",
       "fail_streak": 0,
-      "checked_at": "2026-11-15 20:44:09"
+      "checked_at": "2026-12-20 19:03:58"
     },
     {
       "id": "blocked",
@@ -200,8 +200,8 @@
       "stale_dropped": 0,
       "lowval_dropped": 0,
       "last_ok": "",
-      "fail_streak": 3,
-      "checked_at": "2026-11-15 20:44:09"
+      "fail_streak": 8,
+      "checked_at": "2026-12-20 19:03:58"
     },
     {
       "id": "blocked",
@@ -216,8 +216,8 @@
       "stale_dropped": 0,
       "lowval_dropped": 0,
       "last_ok": "",
-      "fail_streak": 3,
-      "checked_at": "2026-11-15 20:44:09"
+      "fail_streak": 8,
+      "checked_at": "2026-12-20 19:03:58"
     },
     {
       "id": "blocked",
@@ -232,8 +232,8 @@
       "stale_dropped": 0,
       "lowval_dropped": 0,
       "last_ok": "",
-      "fail_streak": 3,
-      "checked_at": "2026-11-15 20:44:09"
+      "fail_streak": 8,
+      "checked_at": "2026-12-20 19:03:58"
     },
     {
       "id": "blocked",
@@ -248,8 +248,8 @@
       "stale_dropped": 0,
       "lowval_dropped": 0,
       "last_ok": "",
-      "fail_streak": 3,
-      "checked_at": "2026-11-15 20:44:09"
+      "fail_streak": 8,
+      "checked_at": "2026-12-20 19:03:58"
     },
     {
       "id": "blocked",
@@ -264,8 +264,8 @@
       "stale_dropped": 0,
       "lowval_dropped": 0,
       "last_ok": "",
-      "fail_streak": 3,
-      "checked_at": "2026-11-15 20:44:09"
+      "fail_streak": 8,
+      "checked_at": "2026-12-20 19:03:58"
     },
     {
       "id": "blocked",
@@ -280,8 +280,8 @@
       "stale_dropped": 0,
       "lowval_dropped": 0,
       "last_ok": "",
-      "fail_streak": 3,
-      "checked_at": "2026-11-15 20:44:09"
+      "fail_streak": 8,
+      "checked_at": "2026-12-20 19:03:58"
     },
     {
       "id": "blocked",
@@ -296,8 +296,8 @@
       "stale_dropped": 0,
       "lowval_dropped": 0,
       "last_ok": "",
-      "fail_streak": 3,
-      "checked_at": "2026-11-15 20:44:09"
+      "fail_streak": 8,
+      "checked_at": "2026-12-20 19:03:58"
     },
     {
       "id": "blocked",
@@ -312,8 +312,8 @@
       "stale_dropped": 0,
       "lowval_dropped": 0,
       "last_ok": "",
-      "fail_streak": 3,
-      "checked_at": "2026-11-15 20:44:09"
+      "fail_streak": 8,
+      "checked_at": "2026-12-20 19:03:58"
     },
     {
       "id": "szsn",
@@ -328,8 +328,8 @@
       "stale_dropped": 0,
       "lowval_dropped": 0,
       "last_ok": "",
-      "fail_streak": 3,
-      "checked_at": "2026-11-15 20:44:09"
+      "fail_streak": 8,
+      "checked_at": "2026-12-20 19:03:58"
     }
   ]
 }

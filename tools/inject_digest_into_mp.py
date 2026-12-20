@@ -612,9 +612,12 @@ def main():
         if not (m_title and m_raw):
             out.append(opener); out.append(body); skipped += 1; continue
 
-        title = m_title.group(1)
-        raw = m_raw.group(1)
-        event_hint = m_event.group(1) if m_event else ''
+        # ★ 反转义：字段是 JS 字符串字面量（如 \" 已是转义形式），
+        #   直接送进 clean() 会二次转义成 \\"，产物就变成非法 JS。
+        #   取值一律走 js_unescape，写回再交给 clean() 统一转义。
+        title = js_unescape(m_title.group(1))
+        raw = js_unescape(m_raw.group(1))
+        event_hint = js_unescape(m_event.group(1)) if m_event else ''
 
         # 仅重抽受众模式：已有 digest 的条目，只把 audience 换成新抽取结果，
         # 保留 digestPoints / deadline 等既有结构化字段（避免全量重跑引入回归）。
@@ -691,6 +694,36 @@ def main():
 
     open(MP, 'w', encoding='utf-8').write(text)
     print('处理完成：结构化 %d 条，跳过 %d 条' % (done, skipped))
+
+def js_unescape(s):
+    """JS 字符串字面量 → 真实文本（clean() 的逆操作）。
+
+    只在读回已有字段时使用；写回一律交给 clean() 转义一次，
+    避免二次转义把 notices.js 写成非法 JS。
+    """
+    s = (s or '')
+    out = []
+    i = 0
+    while i < len(s):
+        c = s[i]
+        if c == '\\' and i + 1 < len(s):
+            nx = s[i + 1]
+            if nx in ('"', "'", '\\'):
+                out.append(nx)
+                i += 2
+                continue
+            if nx == 'n':
+                out.append(' ')
+                i += 2
+                continue
+            if nx == 't':
+                out.append(' ')
+                i += 2
+                continue
+        out.append(c)
+        i += 1
+    return ''.join(out)
+
 
 def clean(s):
     s = (s or '').replace('\\', '\\\\').replace('"', '\\"')

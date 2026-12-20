@@ -1,0 +1,61 @@
+<Slide style={{ width: 1280, height: 720, background: '#FFFFFF', padding: 0, fontFamily: 'Arial', eaFontFamily: 'Microsoft YaHei' }}>
+  <Box style={{ position: 'relative', width: 1280, height: 720 }}>
+    <Box style={{ position: 'absolute', top: 0, left: 0, width: 1280, height: 56, background: '#00653E' }} />
+    <Box style={{ position: 'absolute', top: 56, left: 60, width: 1160, height: 1, background: '#D6E0DB' }} />
+    <Image src="assets/ahau_logo.png" style={{ position: 'absolute', top: 660, right: 96, width: 34, height: 34, opacity: 0.9 }} />
+
+    <Box style={{ position: 'absolute', top: 70, left: 60, width: 1160, height: 62 }}>
+      <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+        <Box style={{ width: 6, height: 34, background: '#F3AE00', borderRadius: 3 }} />
+        <Text style={{ fontSize: 34, color: '#00653E', fontWeight: 'bold' }}>痛点一 · 字太多看不懂：1089 字压进 5 个格，每条挂原文引文</Text>
+      </Box>
+      <Text style={{ fontSize: 15, color: '#6B7C76', marginTop: 4 }}>每条结论都挂原文引文，点一下能核对——只读不核对，用户就不敢信</Text>
+    </Box>
+
+    <Box style={{ position: 'absolute', top: 150, left: 60, width: 700, height: 240, padding: 20, background: '#F7FAF8', border: '1px solid #D6E0DB', borderLeft: '6px solid #E77844', borderRadius: 10 }}>
+      <Text style={{ fontSize: 20, color: '#1A2420', fontWeight: 'bold' }}>真实抽取：一条转专业通知（2025-2026学年 · 原文 1089 字）</Text>
+      <Box style={{ marginTop: 14, flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
+        <Box style={{ width: 196, padding: '10px 12px', background: '#E9F3EE', borderRadius: 6 }}><Text style={{ fontSize: 15, color: '#00653E', fontWeight: 'bold' }}>事件：转专业</Text></Box>
+        <Box style={{ width: 196, padding: '10px 12px', background: '#E9F3EE', borderRadius: 6 }}><Text style={{ fontSize: 15, color: '#00653E', fontWeight: 'bold' }}>人群：本科生</Text></Box>
+        <Box style={{ width: 196, padding: '10px 12px', background: '#E9F3EE', borderRadius: 6 }}><Text style={{ fontSize: 15, color: '#00653E', fontWeight: 'bold' }}>截止：12-11（4天）</Text></Box>
+        <Box style={{ width: 196, padding: '10px 12px', background: '#E9F3EE', borderRadius: 6 }}><Text style={{ fontSize: 15, color: '#00653E', fontWeight: 'bold' }}>材料：申请表（线上填+签字）</Text></Box>
+        <Box style={{ width: 196, padding: '10px 12px', background: '#E9F3EE', borderRadius: 6 }}><Text style={{ fontSize: 15, color: '#00653E', fontWeight: 'bold' }}>入口：原文所附申请链接</Text></Box>
+      </Box>
+      <Text style={{ fontSize: 15, color: '#4A5A54', lineHeight: 1.5, marginTop: 12 }}>五要素：谁能报 · 什么时候 · 要带什么 · 去哪办 · 属于哪一类——一眼看完</Text>
+    </Box>
+
+    <Box style={{ position: 'absolute', top: 150, left: 784, width: 436, height: 240, padding: 20, background: '#00653E', borderRadius: 10 }}>
+      <Text style={{ fontSize: 20, color: '#FFFFFF', fontWeight: 'bold' }}>为什么这 5 格可信</Text>
+      <Box style={{ gap: 8, marginTop: 14 }}>
+        <Text style={{ fontSize: 15, color: '#FFFFFF', lineHeight: 1.5 }}>· 每格的结论都附一句原文引文</Text>
+        <Text style={{ fontSize: 15, color: '#FFFFFF', lineHeight: 1.5 }}>· 引文逐字复制，不省略不润色</Text>
+        <Text style={{ fontSize: 15, color: '#FFFFFF', lineHeight: 1.5 }}>· 原文里没写就填 null，不靠常识补</Text>
+        <Text style={{ fontSize: 15, color: '#FFFFFF', lineHeight: 1.5 }}>· 41 条产物的引文，36 条逐字定位成功、4 条部分命中、1 条如实标注未定位</Text>
+      </Box>
+    </Box>
+
+    <Box style={{ position: 'absolute', top: 406, left: 60, width: 1160, height: 128, padding: 18, background: '#F3F8F5', border: '1px solid #D6E0DB', borderRadius: 10 }}>
+      <Text style={{ fontSize: 18, color: '#00653E', fontWeight: 'bold' }}>双向联动：点要点 → 原文对应句子高亮；点原文 → 跳回对应要点</Text>
+      <Box style={{ marginTop: 12, flexDirection: 'row', gap: 14 }}>
+        <Box style={{ flex: 1, padding: '10px 14px', background: '#FFFFFF', border: '1px solid #D6E0DB', borderRadius: 6 }}>
+          <Text style={{ fontSize: 14, color: '#6B7C76' }}>要点卡</Text>
+          <Text style={{ fontSize: 14, color: '#1A2420', marginTop: 4 }}>「申请窗口只有 4 天：12月8日8:00 到 12月11日17:00」</Text>
+        </Box>
+        <Text style={{ fontSize: 20, color: '#4C9C7A', alignSelf: 'center' }}>↔</Text>
+        <Box style={{ flex: 1, padding: '10px 14px', background: '#FFF6EC', border: '1px solid #F3AE00', borderRadius: 6 }}>
+          <Text style={{ fontSize: 14, color: '#C0581F' }}>原文片段 · 自动定位高亮</Text>
+          <Text style={{ fontSize: 14, color: '#1A2420', marginTop: 4 }}>「2025年12月8日8：00-12月11日17:00前，学生线上填写转专业申请表」</Text>
+        </Box>
+      </Box>
+    </Box>
+
+    <Box style={{ position: 'absolute', top: 550, left: 60, width: 1160, height: 78, padding: '12px 18px', background: '#E9F3EE', borderRadius: 10, justifyContent: 'center' }}>
+      <Text style={{ fontSize: 19, color: '#00653E', fontWeight: 'bold', textAlign: 'center' }}>换一条引文，高亮位置自动跟着变——是真定位出来的，不是贴图</Text>
+    </Box>
+
+    <Box style={{ position: 'absolute', top: 670, left: 60, width: 1160, flexDirection: 'row', justifyContent: 'space-between' }}>
+      <Text style={{ fontSize: 14, color: '#6B7C76' }}>知时 · 安农校园信息雷达</Text>
+      <Text style={{ fontSize: 14, color: '#00653E' }}>05</Text>
+    </Box>
+  </Box>
+</Slide>

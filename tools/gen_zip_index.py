@@ -290,13 +290,17 @@ def main():
         print(f'[OK] {zp.name}: 编名 {cnt} 个文件，索引已写入包内')
         summary += [f'## {zp.name}（{cnt} 文件）', '',
                     f'详见包内 `{INDEX_NAME}`，或 dist 下的分包索引文件。', '']
-    (DIST / '文件编名索引.md').write_text('\n'.join(summary), encoding='utf-8')
+    # 辅助索引统一归入 _索引/ 子目录，保持 dist 根目录清爽（根目录只放待提交文件）
+    aux = DIST / '_索引'
+    aux.mkdir(exist_ok=True)
+    (aux / '文件编名索引.md').write_text('\n'.join(summary), encoding='utf-8')
 
     # 另存各包索引的可读版
     for zp, idx, cnt in plans:
-        out = DIST / (zp.stem[:16].replace('+', '_') + '_编名.md')
+        # 用完整 stem 命名，避免截断成「26114015_知时队_知时·」这类难以辨认的残名
+        out = aux / f'{zp.stem}_编名.md'
         out.write_text(idx, encoding='utf-8')
-        print(f'[OK] 已写 {out.name}')
+        print(f'[OK] 已写 _索引/{out.name}')
 
 
 if __name__ == '__main__':

@@ -72,6 +72,32 @@ def clean_title(t):
     s = re.sub(r'\s{2,}', ' ', s)
     return s
 
+def js_unescape(s):
+    """JS 字符串字面量 → 真实文本（clean() 的逆操作）。
+
+    只在读回已有字段时使用；写回一律交给 clean() 转义一次，
+    避免二次转义把 notices.js 写成非法 JS。
+    """
+    s = (s or '')
+    out = []
+    i = 0
+    while i < len(s):
+        c = s[i]
+        if c == '\\' and i + 1 < len(s):
+            nx = s[i + 1]
+            if nx in ('"', "'", '\\'):
+                out.append(nx)
+                i += 2
+                continue
+            if nx in ('n', 't'):
+                out.append(' ')
+                i += 2
+                continue
+        out.append(c)
+        i += 1
+    return ''.join(out)
+
+
 def clean(s):
     s = (s or '').replace('\\', '\\\\').replace('"', '\\"')
     s = re.sub(r'[\r\n\t]+', ' ', s)
@@ -86,11 +112,46 @@ def sentences(text):
     return [p.strip() for p in re.split(r'(?<=[。；！？\n])', text or '') if p.strip()]
 
 def pick_deadline(text):
+    r"""抽截止日期。★ 必须先做数字归一化 + 合法日期校验。
+
+    安农部分站点（尤其 xslt 详情页）抽出的文本里数字之间带空格：
+    "2026 年 12 月 0 4 日"。不归一化时 (\d{1,2}) 只吃到 "0"，
+    拼出 "2026-12-00" 这种非法日期（实测 real-014 中招，countdown 变 null
+    但 deadline 仍是假日期，页面会显示「截止 2026-12-00」）。
+    归一化后还要用 date() 校验，非法日期一律返回空串，绝不落盘假日期。
+
+    ⚠ 范围红线（2026-12-20 演练踩到的坑）：**只修非法日期，不放宽抽取范围**。
+    曾试着「先做全局归一化再抽取」，结果归一化把原本被空格挡住的日期也
+    放了出来，全池 deadline 从 45 条涨到 53 条 —— 多出来的是「报告时间：
+    2026 年 12 月 18 日」这类**活动举办日**，被当成了「截止日」（页面写着
+    「截止 2026-12-18」，语义错的比没有更糟）。
+    所以这里改成：**只在按旧规则命中日期之后**，才对命中片段所在的小窗口
+    做归一化重解（非法→合法），不改变「有没有命中」这个判断本身。
+    """
     t = text or ''
     m = re.search(r'(20\d{2})\s*[年\-\/\.]\s*(\d{1,2})\s*[月\-\/\.]\s*(\d{1,2})\s*日?', t)
-    if m:
-        return '%s-%02d-%02d' % (m.group(1), int(m.group(2)), int(m.group(3)))
-    return ''
+    if not m:
+        return ''
+    y, mo, dd = int(m.group(1)), int(m.group(2)), int(m.group(3))
+    try:
+        return date(y, mo, dd).isoformat()
+    except ValueError:
+        pass
+    # 旧规则命中了、但拼出的是非法日期（如 2026-12-00）：把命中片段
+    # 两侧各扩 8 个字符做数字归一化后重解，能修好 "0 4 日" 这种写法。
+    lo = max(0, m.start() - 8)
+    hi = min(len(t), m.end() + 8)
+    win = t[lo:hi]
+    win = re.sub(r'(?<=[\d年月日])\s+(?=[\d年月日])', '', win)
+    win = re.sub(r'(\d)\s*([年月日])', r'\1\2', win)
+    m2 = re.search(r'(20\d{2})\s*[年\-\/\.]\s*(\d{1,2})\s*[月\-\/\.]\s*(\d{1,2})\s*日?', win)
+    if not m2:
+        return ''
+    y, mo, dd = int(m2.group(1)), int(m2.group(2)), int(m2.group(3))
+    try:
+        return date(y, mo, dd).isoformat()
+    except ValueError:
+        return ''
 
 def pick_quote(text, keywords, max_len=90):
     t = text or ''
@@ -225,9 +286,9 @@ def main():
         if not (m_title and m_raw):
             out.append(opener); out.append(body); continue
 
-        title = m_title.group(1)
-        raw = m_raw.group(1)
-        old_ev = m_ev.group(1) if m_ev else ''
+        title = js_unescape(m_title.group(1))
+        raw = js_unescape(m_raw.group(1))
+        old_ev = js_unescape(m_ev.group(1)) if m_ev else ''
 
         # 1. 清标题
         nt = clean_title(title)

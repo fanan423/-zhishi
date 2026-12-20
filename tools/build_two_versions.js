@@ -40,6 +40,10 @@ const EXCLUDE_DIRS = new Set([
 const EXCLUDE_SUFFIX = new Set(['.pyc', '.log', '.tmp', '.zip']);
 const EXCLUDE_NAMES = new Set([
   'cloud.local.json', '项目评估报告_2026-11-15.md',
+  // 真实凭证：只随包带 *.example / 公开配置，绝不带 local（含真实 Key）
+  // ⚠️ 2026-12-20 实测：曾经只排 cloud.local.json，接入学校大模型平台后
+  //    config/llm.local.json（含真实 apiKey）被打进了 可用版.zip —— 必须两边都排。
+  'llm.local.json',
   // 内部评估/复核材料：含自评与风险判断，不进任何提交包
   '扣分点优化复核_2026-11-15.md',
   '_diag.js', 'push_state.json', '_tmpl.docx',

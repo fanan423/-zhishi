@@ -1,0 +1,32 @@
+<Slide style={{ width: 1280, height: 720, background: '#FFFFFF', padding: 0, fontFamily: 'Arial', eaFontFamily: 'Microsoft YaHei' }}>
+  <Box style={{ position: 'relative', width: 1280, height: 720 }}>
+    <Box style={{ position: 'absolute', top: 0, left: 0, width: 1280, height: 56, background: '#00653E' }} />
+    <Box style={{ position: 'absolute', top: 56, left: 60, width: 1160, height: 1, background: '#D6E0DB' }} />
+    <Box style={{ position: 'absolute', bottom: 0, left: 0, width: 1280, height: 6, background: '#00653E' }} />
+    <Image src="assets/ahau_logo.png" style={{ position: 'absolute', top: 660, right: 96, width: 34, height: 34, opacity: 0.9 }} />
+
+    <Box style={{ position: 'absolute', top: 70, left: 60, width: 1160, height: 62 }}>
+      <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+        <Box style={{ width: 6, height: 34, background: '#F3AE00', borderRadius: 3 }} />
+        <Text style={{ fontSize: 34, color: '#00653E', fontWeight: 'bold' }}>现场播放 · 决赛短视频</Text>
+      </Box>
+      <Text style={{ fontSize: 15, color: '#6B7C76', marginTop: 4 }}>2 分钟 · 知时是什么 · 怎么用 · 凭什么信 · 播放视频时我全程不说话，让片子自己讲</Text>
+    </Box>
+
+    {/* 视频外框：金色描边 + 深绿内衬，视频叠放于内留 8px */}
+    <Box style={{ position: 'absolute', top: 140, left: 195, width: 891, height: 508, background: '#0B2E20', borderRadius: 12, border: '2px solid #F3AE00' }} />
+
+    <Box style={{ position: 'absolute', top: 656, left: 195, width: 891, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+      <Box style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>
+        <Box style={{ width: 8, height: 8, borderRadius: 4, background: '#F3AE00' }} />
+        <Text style={{ fontSize: 14, color: '#4A5A54' }}>播放前提醒评委：片子里是演示样例数据；真实数据证据在后面几页 PPT</Text>
+      </Box>
+      <Text style={{ fontSize: 14, color: '#C0581F' }}>建议音量 80% · 有字幕</Text>
+    </Box>
+
+    <Box style={{ position: 'absolute', top: 690, left: 60, width: 1160, flexDirection: 'row', justifyContent: 'space-between' }}>
+      <Text style={{ fontSize: 14, color: '#6B7C76' }}>知时 · 安农校园信息雷达</Text>
+      <Text style={{ fontSize: 14, color: '#00653E' }}>02</Text>
+    </Box>
+  </Box>
+</Slide>

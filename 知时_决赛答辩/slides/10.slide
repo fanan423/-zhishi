@@ -1,0 +1,67 @@
+<Slide style={{ width: 1280, height: 720, background: '#FFFFFF', padding: 0, fontFamily: 'Arial', eaFontFamily: 'Microsoft YaHei' }}>
+  <Box style={{ position: 'relative', width: 1280, height: 720 }}>
+    <Box style={{ position: 'absolute', top: 0, left: 0, width: 1280, height: 56, background: '#00653E' }} />
+    <Box style={{ position: 'absolute', top: 56, left: 60, width: 1160, height: 1, background: '#D6E0DB' }} />
+    <Image src="assets/ahau_logo.png" style={{ position: 'absolute', top: 660, right: 96, width: 34, height: 34, opacity: 0.9 }} />
+
+    <Box style={{ position: 'absolute', top: 70, left: 60, width: 1160, height: 62 }}>
+      <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+        <Box style={{ width: 6, height: 34, background: '#F3AE00', borderRadius: 3 }} />
+        <Text style={{ fontSize: 34, color: '#00653E', fontWeight: 'bold' }}>做出来不难，做「对」才难</Text>
+      </Box>
+      <Text style={{ fontSize: 15, color: '#6B7C76', marginTop: 4 }}>三道坎：采得全 · 判得准 · 达得到 —— 每一坎都踩过坑，也都找到了解法</Text>
+    </Box>
+
+    <Box style={{ position: 'absolute', top: 148, left: 60, width: 1160, height: 490, flexDirection: 'column', gap: 14 }}>
+      <Box style={{ flexDirection: 'row', gap: 14, height: 150 }}>
+        <Box style={{ width: 150, background: '#00653E', borderRadius: 8, justifyContent: 'center', alignItems: 'center' }}>
+          <Text style={{ fontSize: 28, color: '#FFFFFF', fontWeight: 'bold' }}>采得全</Text>
+          <Text style={{ fontSize: 14, color: '#E9F3EE', marginTop: 6 }}>数据源</Text>
+        </Box>
+        <Box style={{ width: 486, padding: 14, background: '#F7FAF8', border: '1px solid #D6E0DB', borderLeft: '5px solid #E77844', borderRadius: 8 }}>
+          <Text style={{ fontSize: 16, color: '#1A2420', fontWeight: 'bold' }}>20 个源，8 个被校方 WAF 拦截</Text>
+          <Text style={{ fontSize: 14, color: '#4A5A54', lineHeight: 1.5, marginTop: 6 }}>不绕过、不硬闯，如实记进源健康表；陈年通知靠时效闸门清掉 256 条，相对链接改 urljoin 修好 404。</Text>
+        </Box>
+        <Box style={{ width: 486, padding: 14, background: '#F7FAF8', border: '1px solid #D6E0DB', borderLeft: '5px solid #E77844', borderRadius: 8 }}>
+          <Text style={{ fontSize: 16, color: '#1A2420', fontWeight: 'bold' }}>注册表驱动 + 可插拔适配器</Text>
+          <Text style={{ fontSize: 14, color: '#4A5A54', lineHeight: 1.5, marginTop: 6 }}>加一个学院只改一条配置；来源分布从「图书馆 66 / 校工会 45」收敛为「最大单源 25 条」，不再一家独大。</Text>
+        </Box>
+      </Box>
+
+      <Box style={{ flexDirection: 'row', gap: 14, height: 150 }}>
+        <Box style={{ width: 150, background: '#00653E', borderRadius: 8, justifyContent: 'center', alignItems: 'center' }}>
+          <Text style={{ fontSize: 28, color: '#FFFFFF', fontWeight: 'bold' }}>判得准</Text>
+          <Text style={{ fontSize: 14, color: '#E9F3EE', marginTop: 6 }}>AI + 规则</Text>
+        </Box>
+        <Box style={{ width: 486, padding: 14, background: '#E9F3EE', border: '2px solid #00653E', borderRadius: 8 }}>
+          <Text style={{ fontSize: 16, color: '#00653E', fontWeight: 'bold' }}>工学院考试，推给了信院学生</Text>
+          <Text style={{ fontSize: 14, color: '#1A2420', lineHeight: 1.5, marginTop: 6 }}>自己用真实档案跑了一遍才发现：缺「学院归属」这一维。补上「院网通知只推本院」+ 四重防误杀。</Text>
+        </Box>
+        <Box style={{ width: 486, padding: 14, background: '#F7FAF8', border: '1px solid #D6E0DB', borderLeft: '5px solid #F3AE00', borderRadius: 8 }}>
+          <Text style={{ fontSize: 16, color: '#1A2420', fontWeight: 'bold' }}>结果公示被当「报名机会」</Text>
+          <Text style={{ fontSize: 14, color: '#4A5A54', lineHeight: 1.5, marginTop: 6 }}>加白名单 + 收窄关键词，排序补齐四个硬伤（过期降权、分数饱和、说明类、远期反超），紧急的事不再被淹。</Text>
+        </Box>
+      </Box>
+
+      <Box style={{ flexDirection: 'row', gap: 14, height: 150 }}>
+        <Box style={{ width: 150, background: '#00653E', borderRadius: 8, justifyContent: 'center', alignItems: 'center' }}>
+          <Text style={{ fontSize: 28, color: '#FFFFFF', fontWeight: 'bold' }}>达得到</Text>
+          <Text style={{ fontSize: 14, color: '#E9F3EE', marginTop: 6 }}>主动触达</Text>
+        </Box>
+        <Box style={{ width: 486, padding: 14, background: '#F7FAF8', border: '1px solid #D6E0DB', borderLeft: '5px solid #E77844', borderRadius: 8 }}>
+          <Text style={{ fontSize: 16, color: '#1A2420', fontWeight: 'bold' }}>复盘时发现「这只是个空架子」</Text>
+          <Text style={{ fontSize: 14, color: '#4A5A54', lineHeight: 1.5, marginTop: 6 }}>原来的「推送」要用户打开页面才发生，没解决「到达」这一步。补上微信订阅消息 + 提醒时间引擎，让通知真正主动到达。</Text>
+        </Box>
+        <Box style={{ width: 486, padding: 14, background: '#F7FAF8', border: '1px solid #D6E0DB', borderLeft: '5px solid #E77844', borderRadius: 8 }}>
+          <Text style={{ fontSize: 16, color: '#1A2420', fontWeight: 'bold' }}>断网可演 vs 实时推送</Text>
+          <Text style={{ fontSize: 14, color: '#4A5A54', lineHeight: 1.5, marginTop: 6 }}>模型结果构建期跑完写进产物，现场零请求、断网可完整演示；联网再切实时，两条链路互不污染。</Text>
+        </Box>
+      </Box>
+    </Box>
+
+    <Box style={{ position: 'absolute', top: 670, left: 60, width: 1160, flexDirection: 'row', justifyContent: 'space-between' }}>
+      <Text style={{ fontSize: 14, color: '#6B7C76' }}>知时 · 安农校园信息雷达</Text>
+      <Text style={{ fontSize: 14, color: '#00653E' }}>07</Text>
+    </Box>
+  </Box>
+</Slide>

@@ -1,0 +1,64 @@
+<Slide style={{ width: 1280, height: 720, background: '#FFFFFF', padding: 0, fontFamily: 'Arial', eaFontFamily: 'Microsoft YaHei' }}>
+  <Box style={{ position: 'relative', width: 1280, height: 720 }}>
+    <Box style={{ position: 'absolute', top: 0, left: 0, width: 1280, height: 56, background: '#00653E' }} />
+    <Box style={{ position: 'absolute', top: 56, left: 60, width: 1160, height: 1, background: '#D6E0DB' }} />
+    <Image src="assets/ahau_logo.png" style={{ position: 'absolute', top: 660, right: 96, width: 34, height: 34, opacity: 0.9 }} />
+
+    <Box style={{ position: 'absolute', top: 70, left: 60, width: 1160, height: 62 }}>
+      <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+        <Box style={{ width: 6, height: 34, background: '#F3AE00', borderRadius: 3 }} />
+        <Text style={{ fontSize: 34, color: '#00653E', fontWeight: 'bold' }}>工作逻辑 · 理解层：把 1000 字抽成五要素</Text>
+      </Box>
+      <Text style={{ fontSize: 15, color: '#6B7C76', marginTop: 4 }}>构建期真调大模型，结果回流产物；每条结论必须带引文锚点</Text>
+    </Box>
+
+    <Box style={{ position: 'absolute', top: 150, left: 60, width: 700, height: 236, padding: 20, background: '#F7FAF8', border: '1px solid #D6E0DB', borderLeft: '6px solid #E77844', borderRadius: 10 }}>
+      <Text style={{ fontSize: 20, color: '#1A2420', fontWeight: 'bold' }}>真实抽取：一条转专业通知（校教发〔2024〕23号 · 2025-2026学年）</Text>
+      <Box style={{ marginTop: 14, flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
+        <Box style={{ width: 196, padding: '10px 12px', background: '#E9F3EE', borderRadius: 6 }}><Text style={{ fontSize: 15, color: '#00653E', fontWeight: 'bold' }}>事件：转专业</Text></Box>
+        <Box style={{ width: 196, padding: '10px 12px', background: '#E9F3EE', borderRadius: 6 }}><Text style={{ fontSize: 15, color: '#00653E', fontWeight: 'bold' }}>人群：本科生</Text></Box>
+        <Box style={{ width: 196, padding: '10px 12px', background: '#E9F3EE', borderRadius: 6 }}><Text style={{ fontSize: 15, color: '#00653E', fontWeight: 'bold' }}>截止：12-11（4天）</Text></Box>
+        <Box style={{ width: 196, padding: '10px 12px', background: '#E9F3EE', borderRadius: 6 }}><Text style={{ fontSize: 15, color: '#00653E', fontWeight: 'bold' }}>材料：申请表（线上填+签字）</Text></Box>
+        <Box style={{ width: 196, padding: '10px 12px', background: '#E9F3EE', borderRadius: 6 }}><Text style={{ fontSize: 15, color: '#00653E', fontWeight: 'bold' }}>入口：原文所附申请链接</Text></Box>
+      </Box>
+      <Text style={{ fontSize: 15, color: '#4A5A54', lineHeight: 1.5, marginTop: 12 }}>再把 1000 字原文浓缩成 3 句人话，每句挂原文引文锚点。</Text>
+    </Box>
+
+    <Box style={{ position: 'absolute', top: 150, left: 784, width: 436, height: 236, padding: 20, background: '#00653E', borderRadius: 10 }}>
+      <Text style={{ fontSize: 20, color: '#FFFFFF', fontWeight: 'bold' }}>提示词契约 · v1.1.0</Text>
+      <Box style={{ gap: 8, marginTop: 14 }}>
+        <Text style={{ fontSize: 15, color: '#FFFFFF', lineHeight: 1.5 }}>· 强制输出五要素 JSON</Text>
+        <Text style={{ fontSize: 15, color: '#FFFFFF', lineHeight: 1.5 }}>· source_quote 逐字复制，不得省略</Text>
+        <Text style={{ fontSize: 15, color: '#FFFFFF', lineHeight: 1.5 }}>· 抽不到填 null，不靠常识补全</Text>
+        <Text style={{ fontSize: 15, color: '#FFFFFF', lineHeight: 1.5 }}>· temperature 0.2 控稳定性</Text>
+      </Box>
+      <Text style={{ fontSize: 14, color: '#E9F3EE', marginTop: 12 }}>提示词外置成文件，可逐字举证、可做双端同源比对。</Text>
+    </Box>
+
+    <Box style={{ position: 'absolute', top: 402, left: 60, width: 1160, height: 96, padding: '14px 18px', background: '#0E2B20', borderRadius: 10 }}>
+      <Text style={{ fontSize: 13, color: '#9FC9B6' }}>web/zhishi-core.js:272 · 引文定位算真实下标，不是写死的</Text>
+      <Text style={{ fontSize: 15, color: '#D8EFE2', marginTop: 8 }}>var i = raw.indexOf(quote);{'               '}// 1) 完整命中，返回真实下标</Text>
+      <Text style={{ fontSize: 15, color: '#D8EFE2' }}>if (i &gt;= 0) return i;{'            '}// 2) 去省略号 3) 去空白 4) 前 18 字兜底</Text>
+    </Box>
+
+    <Box style={{ position: 'absolute', top: 512, left: 60, width: 1160, height: 122, flexDirection: 'row', gap: 16 }}>
+      <Box style={{ flex: 1, padding: 16, background: '#F3F8F5', borderRadius: 10, justifyContent: 'center' }}>
+        <Text style={{ fontSize: 40, color: '#00653E', fontWeight: 'bold', textAlign: 'center' }}>36/36</Text>
+        <Text style={{ fontSize: 15, color: '#4A5A54', textAlign: 'center', marginTop: 2 }}>理解层构建期真调成功</Text>
+      </Box>
+      <Box style={{ flex: 1, padding: 16, background: '#F3F8F5', borderRadius: 10, justifyContent: 'center' }}>
+        <Text style={{ fontSize: 40, color: '#00653E', fontWeight: 'bold', textAlign: 'center' }}>22/22</Text>
+        <Text style={{ fontSize: 15, color: '#4A5A54', textAlign: 'center', marginTop: 2 }}>推荐层构建期真调成功</Text>
+      </Box>
+      <Box style={{ flex: 1, padding: 16, background: '#F3F8F5', borderRadius: 10, justifyContent: 'center' }}>
+        <Text style={{ fontSize: 40, color: '#00653E', fontWeight: 'bold', textAlign: 'center' }}>0 失败</Text>
+        <Text style={{ fontSize: 15, color: '#4A5A54', textAlign: 'center', marginTop: 2 }}>真调零失败，断网读快照</Text>
+      </Box>
+    </Box>
+
+    <Box style={{ position: 'absolute', top: 670, left: 60, width: 1160, flexDirection: 'row', justifyContent: 'space-between' }}>
+      <Text style={{ fontSize: 14, color: '#6B7C76' }}>知时 · 安农校园信息雷达</Text>
+      <Text style={{ fontSize: 14, color: '#00653E' }}>04</Text>
+    </Box>
+  </Box>
+</Slide>

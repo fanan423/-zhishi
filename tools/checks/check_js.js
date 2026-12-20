@@ -2,7 +2,7 @@ const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 
-const ROOT = 'D:\\新建文件夹\\Claw\\校园信息雷达\\知时小程序-拖入即可运行';
+const ROOT = path.resolve(__dirname, '..', '..', 'miniprogram');
 
 function walk(dir, out = []) {
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {

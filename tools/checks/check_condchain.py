@@ -10,7 +10,7 @@ import re
 import sys
 import pathlib
 
-ROOT = pathlib.Path(__file__).resolve().parents[2] / "知时小程序-拖入即可运行"
+ROOT = pathlib.Path(__file__).resolve().parents[2] / "miniprogram"
 
 TAG_RE = re.compile(r"<(/?)([a-zA-Z][\w-]*)([^>]*?)(/?)>", re.S)
 COND_RE = re.compile(r"\bwx:(if|elif|else)\b")

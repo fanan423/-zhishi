@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>知时 · 管理后台 — 定向推送</title>
+<!--
+  知时 · 管理员定向推送后台（2026-12-18 新增）
+  ================================================================
+  · 自包含单文件：内联 WorkBuddy 云 SDK（构建时由 build_admin_console.js 注入）
+  · 发布走 RPC zs_admin_push_publish：管理员口令只随请求发往服务端比对，
+    不写入本文件、不进仓库、不落 localStorage
+  · 定向条件 audience 与页面画像字段同源：identityType / grade / college
+  · 历史推送列表 + 每条送达（已读）人数统计来自 zs_push_read 回执表
+  ================================================================
+-->
+<style>
+  :root{
+    --bg:#F4F7F4; --surface:#FFFFFF; --border:#DCE5DC; --border-soft:#EDF2ED;
+    --txt:#1B2A22; --txt-2:#5C6B62; --txt-3:#93A096;
+    --brand:#00653E; --brand-2:#0A7A4C; --brand-soft:rgba(0,101,62,.10);
+    --gold:#F3AE00; --gold-ink:#8A6000; --gold-soft:rgba(243,174,0,.16);
+    --alert:#C0392B; --alert-soft:rgba(192,57,43,.08);
+    --shadow:0 1px 3px rgba(27,42,34,.06);
+    --shadow-lift:0 1px 2px rgba(27,42,34,.05),0 6px 18px rgba(27,42,34,.08);
+    --radius:14px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+    background:var(--bg);color:var(--txt);line-height:1.6;padding:22px 16px 56px;
+    -webkit-tap-highlight-color:transparent}
+  .wrap{max-width:720px;margin:0 auto}
+
+  /* ---------- 头部 ---------- */
+  header{display:flex;align-items:flex-start;gap:12px;margin-bottom:14px}
+  .mark{width:42px;height:42px;border-radius:12px;flex-shrink:0;
+    background:linear-gradient(150deg,var(--brand-2),var(--brand));
+    display:flex;align-items:center;justify-content:center;
+    color:#fff;font-size:17px;font-weight:700;
+    box-shadow:0 4px 12px rgba(0,101,62,.22)}
+  header h1{font-size:19px;line-height:1.35;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  header .sub{font-size:12.5px;color:var(--txt-2);margin-top:3px}
+  header .sub strong{color:var(--txt)}
+  .badge{font-size:11px;font-weight:700;color:var(--brand);background:var(--brand-soft);
+    border-radius:6px;padding:1px 8px}
+
+  /* ---------- 云状态 ---------- */
+  .cloudstate{font-size:12.5px;color:var(--txt-2);display:flex;align-items:center;gap:7px;
+    margin-bottom:16px;padding:8px 12px;border-radius:10px;background:var(--surface);
+    border:1px solid var(--border-soft)}
+  .cloudstate .dot{width:8px;height:8px;border-radius:50%;background:var(--txt-3);flex-shrink:0}
+  .cloudstate.ok .dot{background:var(--brand);box-shadow:0 0 0 3px var(--brand-soft)}
+  .cloudstate.err .dot{background:var(--alert);box-shadow:0 0 0 3px var(--alert-soft)}
+
+  /* ---------- 卡片 ---------- */
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+    padding:17px 16px;box-shadow:var(--shadow);margin-bottom:14px}
+  .card h2{font-size:14.5px;font-weight:700;color:var(--brand);margin-bottom:13px;
+    display:flex;align-items:center;gap:8px}
+  .card h2::before{content:'';width:4px;height:14px;border-radius:2px;
+    background:linear-gradient(180deg,var(--gold),var(--brand));flex-shrink:0}
+  .card h2 .tag{font-size:11px;font-weight:600;color:var(--txt-3);background:var(--bg);
+    border-radius:6px;padding:2px 8px}
+
+  /* ---------- 表单 ---------- */
+  label{display:block;font-size:12.5px;font-weight:600;color:var(--txt-2);margin:13px 0 5px}
+  label:first-of-type{margin-top:0}
+  label .cnt{float:right;font-weight:400;font-size:11.5px;color:var(--txt-3);font-variant-numeric:tabular-nums}
+  input[type=text],input[type=password],input[type=url],input[type=datetime-local],textarea,select{
+    width:100%;font:inherit;font-size:14px;color:var(--txt);background:var(--surface);
+    border:1px solid var(--border);border-radius:10px;padding:10px 12px;outline:none;
+    transition:border-color .16s ease,box-shadow .16s ease}
+  input:focus,textarea:focus,select:focus{border-color:var(--brand);
+    box-shadow:0 0 0 3px var(--brand-soft)}
+  input::placeholder,textarea::placeholder{color:var(--txt-3)}
+  textarea{min-height:82px;resize:vertical;line-height:1.6}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media(max-width:520px){.row2{grid-template-columns:1fr}}
+
+  /* 级别分段控件 */
+  .seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .seg-it{position:relative;margin:0}
+  .seg-it input{position:absolute;opacity:0;width:100%;height:100%;left:0;top:0;margin:0;cursor:pointer}
+  .seg-it span{display:block;text-align:center;font-size:13.5px;font-weight:600;padding:9px 0;
+    border:1px solid var(--border);border-radius:10px;color:var(--txt-2);background:var(--surface);
+    transition:.16s ease}
+  .seg-it input:checked + span{border-color:var(--brand);color:#fff;
+    background:linear-gradient(150deg,var(--brand-2),var(--brand));
+    box-shadow:0 3px 10px rgba(0,101,62,.20)}
+  .seg-it.warn input:checked + span{border-color:var(--alert);
+    background:linear-gradient(150deg,#D6533F,var(--alert));
+    box-shadow:0 3px 10px rgba(192,57,43,.22)}
+  .seg-it input:focus-visible + span{box-shadow:0 0 0 3px var(--brand-soft)}
+
+  /* 定向人群构建器 */
+  .aud-builder{border:1px dashed var(--border);border-radius:12px;padding:12px;margin-top:4px;
+    background:var(--bg)}
+  .aud-row{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+  .aud-row:last-child{margin-bottom:0}
+  .aud-row select{flex:1;background:var(--surface)}
+  .aud-row .plus{font-size:18px;color:var(--brand);cursor:pointer;font-weight:700;
+    width:30px;height:30px;border-radius:50%;border:1px solid var(--brand);
+    display:flex;align-items:center;justify-content:center;user-select:none;flex-shrink:0;
+    background:var(--surface);transition:background .16s ease}
+  .aud-row .plus:active{background:var(--brand-soft)}
+  .aud-presets{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+  .preset{font-size:12px;font-weight:600;color:var(--brand);background:var(--surface);
+    border:1px solid var(--border);border-radius:20px;padding:5px 12px;cursor:pointer;
+    font-family:inherit;transition:.16s ease}
+  .preset:active{background:var(--brand-soft)}
+  @media(hover:hover){.preset:hover{border-color:var(--brand);background:var(--brand-soft)}}
+  .aud-preview{font-size:12px;color:var(--txt-3);margin-top:9px;word-break:break-all}
+  .aud-preview b{color:var(--brand)}
+
+  /* 实时预览卡 */
+  .prev{background:var(--bg);border-radius:12px;padding:12px;margin-top:10px}
+  .prev .plabel{font-size:11.5px;color:var(--txt-3);margin-bottom:7px}
+  .pcard{background:var(--surface);border:1px solid var(--border);border-radius:12px;
+    padding:12px 13px;border-left:4px solid var(--brand);box-shadow:var(--shadow)}
+  .pcard.warn{border-left-color:var(--alert)}
+  .pcard .pamt{display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;
+    color:var(--brand);margin-bottom:6px}
+  .pcard.warn .pamt{color:var(--alert)}
+  .pcard .pdot{width:6px;height:6px;border-radius:50%;background:currentColor}
+  .pcard .plv{font-size:11.5px;font-weight:700;border-radius:5px;padding:0 6px;
+    color:var(--alert);background:var(--alert-soft);margin-left:2px}
+  .pcard .ptitle{font-size:14px;font-weight:600;line-height:1.45;word-break:break-word}
+  .pcard .ptitle.ph{color:var(--txt-3);font-weight:400}
+  .pcard .pbody{font-size:12.5px;color:var(--txt-2);line-height:1.6;margin-top:5px;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+    word-break:break-word}
+  .pcard .pmeta{font-size:11.5px;color:var(--txt-3);margin-top:8px}
+
+  /* 口令行 */
+  .tokenrow{position:relative}
+  .tokenrow input{padding-right:44px}
+  .eyes{position:absolute;right:6px;top:50%;transform:translateY(-50%);
+    border:none;background:transparent;color:var(--txt-3);font-size:12px;font-weight:600;
+    padding:8px 8px;cursor:pointer;font-family:inherit}
+  .eyes:active{color:var(--brand)}
+
+  .btn{display:block;width:100%;font:inherit;font-size:15px;font-weight:700;color:#fff;
+    background:linear-gradient(150deg,var(--brand-2),var(--brand));border:none;border-radius:12px;
+    padding:13px 0;cursor:pointer;margin-top:16px;
+    box-shadow:0 4px 14px rgba(0,101,62,.22);
+    transition:filter .16s ease,transform .16s cubic-bezier(.2,.7,.3,1)}
+  .btn:active{transform:translateY(1px);filter:brightness(.96)}
+  .btn:disabled{opacity:.55;cursor:default;transform:none;box-shadow:none}
+  @media(hover:hover){.btn:hover:not(:disabled){filter:brightness(1.05)}}
+
+  .msg{font-size:13px;margin-top:12px;border-radius:10px;padding:10px 13px;display:none;line-height:1.6}
+  .msg.ok{display:block;background:var(--brand-soft);color:var(--brand)}
+  .msg.err{display:block;background:var(--alert-soft);color:var(--alert)}
+  .msg.note{display:block;background:var(--gold-soft);color:var(--gold-ink)}
+  .msg a{color:inherit;font-weight:600}
+
+  /* 历史列表 */
+  .hist{list-style:none}
+  .hist li{border:1px solid var(--border-soft);border-radius:12px;padding:13px 14px;
+    margin-bottom:9px;background:var(--surface);transition:box-shadow .16s ease}
+  .hist li:last-child{margin-bottom:0}
+  .hist li.expired{opacity:.55}
+  .hist .ht{font-size:14px;font-weight:600;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+  .hist .ht .lv{font-size:11px;font-weight:700;border-radius:5px;padding:1px 7px;flex-shrink:0;
+    line-height:1.6}
+  .hist .ht .lv.info{color:var(--brand);background:var(--brand-soft)}
+  .hist .ht .lv.warn{color:var(--alert);background:var(--alert-soft)}
+  .hist .ht .tt{flex:1;min-width:0;word-break:break-word}
+  .hist .hb{font-size:12.5px;color:var(--txt-2);margin-top:6px;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .hist .hm{font-size:11.5px;color:var(--txt-3);margin-top:7px;line-height:1.7;word-break:break-word}
+  .hist .hstat{font-size:12px;color:var(--brand);font-weight:600;margin-top:8px;
+    display:flex;align-items:center;gap:6px}
+  .hist .hstat.none{color:var(--txt-3);font-weight:400}
+  .hist .hstat .sdot{width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.7}
+
+  .card h2 .refresh{margin-left:auto;font-size:12px;font-weight:600;color:var(--brand);cursor:pointer;
+    border:1px solid var(--brand);border-radius:8px;padding:3px 12px;flex-shrink:0;
+    background:var(--surface);font-family:inherit;transition:background .16s ease}
+  .card h2 .refresh:active{background:var(--brand-soft)}
+  .card h2 .refresh.busy{opacity:.5;pointer-events:none}
+  .hist-sum{font-size:12px;color:var(--txt-3);margin:-4px 0 12px;line-height:1.6}
+  .hist-sum b{color:var(--brand)}
+  .hist-empty{font-size:13px;color:var(--txt-3);text-align:center;padding:18px 0}
+
+  footer{font-size:11.5px;color:var(--txt-3);text-align:center;margin-top:22px;line-height:1.9}
+  .tokenhint{font-size:11.5px;color:var(--txt-3);margin-top:6px}
+
+  /* 手机端：大触控区、输入 16px 防 iOS 聚焦自动放大 */
+  @media(max-width:520px){
+    input[type=text],input[type=password],input[type=url],input[type=datetime-local],textarea,select{font-size:16px}
+    .aud-row .plus{width:34px;height:34px}
+    body{padding:16px 12px 44px}
+    .card{padding:15px 13px}
+  }
+  @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="mark">知</div>
+    <div>
+      <h1>知时 · 定向推送后台 <span class="badge">管理员</span></h1>
+      <div class="sub">向特定人群（身份 / 年级 / 学院）发送<strong>事务性直达通知</strong>。日常活动信息由算法推荐流按画像筛选——<strong>本通道不做内容广播</strong>。</div>
+    </div>
+  </header>
+
+  <div class="cloudstate" id="cloudState" role="status" aria-live="polite">
+    <span class="dot"></span><span id="cloudText">正在连接云端…</span>
+  </div>
+
+  <form class="card" id="pushForm" novalidate>
+    <h2>发布新通知 <span class="tag">事务性 · 定向</span></h2>
+
+    <div class="msg note" id="usageRule" style="display:block">🎯 <b>使用边界</b>：知时的日常通知分发由算法推荐流（按画像筛选、可解释评分）承担；本通道只发<strong>必须直达的事务性信息</strong>——截止提醒、变更通知、安全通告。<b>全员 + 普通级</b> 视为广播，发布前需二次确认。</div>
+
+    <label for="fTitle">标题 <span class="cnt" id="cTitle">0 / 60</span></label>
+    <input type="text" id="fTitle" maxlength="60" placeholder="例：转专业申请明日 17:00 截止" required>
+
+    <label for="fBody">正文（可选）<span class="cnt" id="cBody">0 / 300</span></label>
+    <textarea id="fBody" maxlength="300" placeholder="补充说明，用户在详情页看到"></textarea>
+
+    <div class="row2">
+      <div>
+        <label>级别</label>
+        <div class="seg" id="levelSeg" role="radiogroup" aria-label="通知级别">
+          <label class="seg-it"><input type="radio" name="fLevel" value="info" checked><span>普通</span></label>
+          <label class="seg-it warn"><input type="radio" name="fLevel" value="warn"><span>重要</span></label>
+        </div>
+      </div>
+      <div>
+        <label for="fExpire">过期时间（可选）</label>
+        <input type="datetime-local" id="fExpire">
+      </div>
+    </div>
+
+    <label for="fLink">链接（可选）</label>
+    <input type="url" id="fLink" inputmode="url" placeholder="https://…">
+    <label for="fLinkLabel">链接文字</label>
+    <input type="text" id="fLinkLabel" maxlength="20" placeholder="例：查看原文">
+
+    <label>定向人群</label>
+    <div class="aud-builder" id="audBuilder">
+      <div class="aud-row">
+        <select class="aud-key" aria-label="定向维度">
+          <option value="">— 不限（全部用户）—</option>
+          <option value="identityType">身份类型</option>
+          <option value="grade">年级</option>
+          <option value="college">学院</option>
+        </select>
+        <select class="aud-val" aria-label="定向取值" disabled></select>
+        <span class="plus" role="button" tabindex="0" title="添加条件" aria-label="添加条件">+</span>
+      </div>
+      <div class="aud-presets" id="audPresets">
+        <button type="button" class="preset" data-k="identityType" data-v="本科生">全体本科生</button>
+        <button type="button" class="preset" data-k="grade" data-v="2026级 · 大一">2026级 · 大一</button>
+        <button type="button" class="preset" data-k="identityType" data-v="研究生">全体研究生</button>
+        <button type="button" class="preset" data-k="identityType" data-v="教职工">全体教职工</button>
+      </div>
+      <div class="aud-preview">当前定向：<b id="audPreview">全部用户</b></div>
+    </div>
+
+    <div class="prev">
+      <div class="plabel">用户在通知页看到的效果</div>
+      <div class="pcard" id="prevCard">
+        <div class="pamt"><span class="pdot"></span>管理员通知<span class="plv" id="prevLv" style="display:none">重要</span></div>
+        <div class="ptitle ph" id="prevTitle">标题会显示在这里</div>
+        <div class="pbody" id="prevBody" style="display:none"></div>
+        <div class="pmeta" id="prevMeta">刚刚 · 定向发送</div>
+      </div>
+    </div>
+
+    <div class="msg note" id="copyHint" style="display:block">💡 手机小技巧：口令较长，可先存备忘录，发布时粘贴。</div>
+    <label for="fToken">管理员口令 *</label>
+    <div class="tokenrow">
+      <input type="password" id="fToken" placeholder="发布口令（只在服务端比对，页面不保存）" autocomplete="off" required>
+      <button type="button" class="eyes" id="eyeBtn" aria-label="显示或隐藏口令">显示</button>
+    </div>
+    <div class="tokenhint">口令由知时项目负责人持有；本页面与代码仓库均不存储口令。</div>
+
+    <button class="btn" type="submit" id="submitBtn">发布通知</button>
+    <div class="msg" id="formMsg" role="status" aria-live="polite"></div>
+  </form>
+
+  <div class="card">
+    <h2>历史推送与送达统计 <span class="refresh" id="refreshBtn" role="button" tabindex="0">刷新</span></h2>
+    <div class="hist-sum" id="histSummary" style="display:none"></div>
+    <ul class="hist" id="histList">
+      <li class="hist-empty">加载中…</li>
+    </ul>
+  </div>
+
+  <footer>
+    知时 · 安农校园信息雷达 — 管理员定向推送后台<br>
+    发布链路：本页 → 云函数 zs_admin_push_publish（服务端口令校验）→ zs_admin_push → 用户端通知页
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-cloud-sdk@dev/lib/index.global.js"></script>
+<script>
+/* ==== 云客户端初始化（配置由构建时注入；直开本地文件则提示需在线） ==== */
+var CFG = window.ZS_ADMIN_CLOUD_CONFIG || null;
+var cloud = null;
+/* 用户端在线版地址（用于发布成功后的快捷跳转） */
+var USER_URL = 'https://zhishi-06927.app.workbuddy.host/?sharecode=F7FFH6SCQF';
+
+/* ==== 画像维度词表（与页面 PROFILE / identity.js 同源） ==== */
+var AUD_DIMS = {
+  identityType: ['本科生', '研究生', '教职工'],
+  grade: ['2026级 · 大一', '2025级 · 大一', '2024级 · 大二', '2023级 · 大三', '2022级 · 大四',
+          '研究生 · 研一', '研究生 · 研二', '研究生 · 研三', '在职教职工'],
+  college: ['信息与人工智能学院', '经济管理学院', '农学院', '林学与园林学院', '动物科技学院',
+            '茶与食品科技学院', '生命科学学院', '资源与环境学院', '工学院', '理学院',
+            '外国语学院', '人文社会科学学院']
+};
+var DIM_LABEL = { identityType: '身份', grade: '年级', college: '学院' };
+
+function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g, function(c){
+  return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+
+function getLevel(){
+  var el = document.querySelector('input[name="fLevel"]:checked');
+  return el ? el.value : 'info';
+}
+
+/* ==== 定向条件构建器 ==== */
+function buildAudience(){
+  var conds = [];
+  document.querySelectorAll('#audBuilder .aud-row').forEach(function(row){
+    var k = row.querySelector('.aud-key').value;
+    var v = row.querySelector('.aud-val').value;
+    if(k && v) conds.push(k + '=' + v);
+  });
+  return conds.length ? conds.join('&') : 'all';
+}
+function audText(a){
+  if(a === 'all') return '全部用户';
+  return a.split('&').map(function(c){
+    var kv = c.split('=');
+    return (DIM_LABEL[kv[0]] || kv[0]) + '：' + kv.slice(1).join('=');
+  }).join(' 且 ');
+}
+function refreshAudPreview(){
+  var a = buildAudience();
+  document.getElementById('audPreview').textContent = audText(a);
+  var meta = document.getElementById('prevMeta');
+  if(meta) meta.textContent = '刚刚 · ' + (a === 'all' ? '全部用户' : '定向发送');
+  return a;
+}
+function bindAudRow(row){
+  var keySel = row.querySelector('.aud-key');
+  var valSel = row.querySelector('.aud-val');
+  var plus = row.querySelector('.plus');
+  function syncVal(){
+    var k = keySel.value;
+    valSel.innerHTML = '';
+    if(!k){ valSel.disabled = true; return; }
+    valSel.disabled = false;
+    (AUD_DIMS[k] || []).forEach(function(v){
+      var o = document.createElement('option');
+      o.value = v; o.textContent = v;
+      valSel.appendChild(o);
+    });
+  }
+  keySel.addEventListener('change', function(){ syncVal(); refreshAudPreview(); });
+  valSel.addEventListener('change', refreshAudPreview);
+  plus.addEventListener('click', addRow);
+  plus.addEventListener('keydown', function(ev){ if(ev.key==='Enter'||ev.key===' '){ ev.preventDefault(); addRow(); } });
+  function addRow(){
+    var rows = document.querySelectorAll('#audBuilder .aud-row');
+    if(rows.length >= 3) { toast('最多 3 个条件（AND 组合）'); return; }
+    var nw = row.cloneNode(true);
+    nw.querySelector('.aud-key').value = '';
+    nw.querySelector('.aud-val').innerHTML = '';
+    nw.querySelector('.aud-val').disabled = true;
+    bindAudRow(nw);
+    var presets = document.getElementById('audPresets');
+    presets.parentNode.insertBefore(nw, presets);
+    refreshAudPreview();
+  }
+  syncVal();
+}
+document.querySelectorAll('#audBuilder .aud-row').forEach(bindAudRow);
+
+/* 快捷人群预设：填第一行的维度与取值 */
+document.getElementById('audPresets').addEventListener('click', function(ev){
+  var btn = ev.target.closest('.preset');
+  if(!btn) return;
+  var row = document.querySelector('#audBuilder .aud-row');
+  row.querySelector('.aud-key').value = btn.dataset.k;
+  row.querySelector('.aud-key').dispatchEvent(new Event('change'));
+  row.querySelector('.aud-val').value = btn.dataset.v;
+  row.querySelector('.aud-val').dispatchEvent(new Event('change'));
+});
+
+/* ==== 字符计数 + 实时预览 ==== */
+function bindCounters(){
+  var title = document.getElementById('fTitle');
+  var body = document.getElementById('fBody');
+  function updTitle(){
+    document.getElementById('cTitle').textContent = title.value.length + ' / 60';
+    var el = document.getElementById('prevTitle');
+    if(title.value.trim()){
+      el.textContent = title.value.trim();
+      el.classList.remove('ph');
+    } else {
+      el.textContent = '标题会显示在这里';
+      el.classList.add('ph');
+    }
+  }
+  function updBody(){
+    document.getElementById('cBody').textContent = body.value.length + ' / 300';
+    var el = document.getElementById('prevBody');
+    if(body.value.trim()){
+      el.textContent = body.value.trim();
+      el.style.display = '-webkit-box';
+    } else {
+      el.style.display = 'none';
+    }
+  }
+  title.addEventListener('input', updTitle);
+  body.addEventListener('input', updBody);
+  updTitle(); updBody();
+}
+bindCounters();
+
+/* 级别切换 → 预览卡同步 + 重要徽标 */
+document.getElementById('levelSeg').addEventListener('change', function(){
+  var warn = getLevel() === 'warn';
+  document.getElementById('prevCard').classList.toggle('warn', warn);
+  document.getElementById('prevLv').style.display = warn ? '' : 'none';
+});
+
+/* 口令显示/隐藏（不落任何存储） */
+document.getElementById('eyeBtn').addEventListener('click', function(){
+  var inp = document.getElementById('fToken');
+  var show = inp.type === 'password';
+  inp.type = show ? 'text' : 'password';
+  this.textContent = show ? '隐藏' : '显示';
+  this.setAttribute('aria-label', show ? '隐藏口令' : '显示口令');
+});
+
+/* ==== 云就绪检测 ==== */
+function setCloudState(ok, text){
+  var el = document.getElementById('cloudState');
+  el.className = 'cloudstate ' + (ok ? 'ok' : 'err');
+  document.getElementById('cloudText').textContent = text;
+}
+function ensureCloud(){
+  if(cloud) return Promise.resolve(true);
+  if(!CFG){ setCloudState(false, '未注入云配置（请用构建产物在线打开）'); return Promise.resolve(false); }
+  var W = window.WorkBuddyCloud;
+  if(!W || typeof W.createWorkBuddyCloud !== 'function'){
+    setCloudState(false, '云 SDK 未加载（CDN 不可达）'); return Promise.resolve(false);
+  }
+  try{
+    var opts = { endpoint: CFG.endpoint, publishableKey: CFG.publishableKey };
+    if(CFG.oauthRelayBaseUrl) opts.oauthRelayBaseUrl = CFG.oauthRelayBaseUrl;
+    cloud = W.createWorkBuddyCloud(opts);
+  }catch(e){ setCloudState(false, '云客户端初始化失败'); return Promise.resolve(false); }
+  return cloud.llm.models.list().then(function(){
+    setCloudState(true, '云端已连接 · ' + CFG.endpoint.replace(/^https?:\/\//, ''));
+    return true;
+  }).catch(function(e){
+    cloud = null;
+    setCloudState(false, '云端鉴权失败：需在应用保留域名打开本页');
+    return false;
+  });
+}
+
+/* ==== 发布 ==== */
+document.getElementById('pushForm').addEventListener('submit', function(ev){
+  ev.preventDefault();
+  var msg = document.getElementById('formMsg');
+  msg.className = 'msg'; msg.textContent = '';
+  var token = document.getElementById('fToken').value.trim();
+  var title = document.getElementById('fTitle').value.trim();
+  if(!title){ showMsg('err', '请填写标题'); document.getElementById('fTitle').focus(); return; }
+  if(!token){ showMsg('err', '请填写管理员口令'); document.getElementById('fToken').focus(); return; }
+
+  /* 防广播护栏：全员范围 + 普通级 = 广播场景，强制二次确认 */
+  var audience = buildAudience();
+  var level = getLevel();
+  if(audience === 'all' && level === 'info'){
+    var proceed = confirm(
+      '⚠️ 您即将向【全部用户】发送一条【普通级】消息。\n\n' +
+      '知时的日常活动通知由算法推荐流按画像筛选，本通道用于必须直达的事务性信息（截止提醒/变更/安全通告）。\n\n' +
+      '· 若此事只与部分人群相关，建议改用「定向人群」缩小范围；\n· 若确需全员直达（如系统维护），建议级别选「重要」。\n\n确定继续全员发送吗？'
+    );
+    if(!proceed){ showMsg('note', '已取消。可在「定向人群」里选择具体人群后重发。'); return; }
+  }
+
+  var expire = document.getElementById('fExpire').value;
+  var btn = document.getElementById('submitBtn');
+  btn.disabled = true; btn.textContent = '发布中…';
+  ensureCloud().then(function(ok){
+    if(!ok){ showMsg('err', '云端未就绪，无法发布'); resetBtn(); return null; }
+    var expiresAt = expire ? new Date(expire + ':00+08:00').toISOString() : null;
+    return cloud.database.rpc('zs_admin_push_publish', {
+      p_token: token,
+      p_title: title,
+      p_body: document.getElementById('fBody').value.trim() || null,
+      p_link: document.getElementById('fLink').value.trim() || null,
+      p_link_label: document.getElementById('fLinkLabel').value.trim() || null,
+      p_level: level,
+      p_audience: audience,
+      p_expires_at: expiresAt
+    }).then(function(r){
+      var d = (r && r.data);
+      var id = (d && d[0] !== undefined) ? (typeof d[0] === 'object' ? (d[0].zs_admin_push_publish || d[0].id) : d[0]) : null;
+      var m = document.getElementById('formMsg');
+      m.className = 'msg ok';
+      m.innerHTML = '发布成功' + (id ? '（消息 #' + id + '）' : '') + '，用户端打开「通知」页即可看到。 '
+        + '<a href="' + USER_URL + '" target="_blank" rel="noopener">打开用户端 ↗</a>';
+      document.getElementById('pushForm').reset();
+      document.getElementById('copyHint').style.display = 'block';
+      afterReset();
+      loadHistory();
+    });
+  }).catch(function(e){
+    var t = (e && e.message) || '';
+    if(/ADMIN_TOKEN_INVALID/i.test(t)) showMsg('err', '口令不对：服务端拒绝了这次发布。');
+    else showMsg('err', '发布失败：' + (t || '未知错误'));
+  }).finally(resetBtn);
+  function resetBtn(){ btn.disabled = false; btn.textContent = '发布通知'; }
+});
+function afterReset(){
+  /* reset 后需把受控的预览与计数同步回初始态 */
+  var t = document.getElementById('fTitle');
+  var b = document.getElementById('fBody');
+  t.dispatchEvent(new Event('input'));
+  b.dispatchEvent(new Event('input'));
+  refreshAudPreview();
+  document.getElementById('levelSeg').dispatchEvent(new Event('change'));
+}
+function showMsg(kind, text){
+  var msg = document.getElementById('formMsg');
+  msg.className = 'msg ' + kind;
+  msg.textContent = text;
+}
+function toast(t){ showMsg('note', t); }
+
+/* ==== 历史推送 + 送达统计 ==== */
+var histLoaded = 0;
+function loadHistory(){
+  var list = document.getElementById('histList');
+  var sum = document.getElementById('histSummary');
+  if(!cloud){
+    list.innerHTML = '<li class="hist-empty">云端未就绪，无法读取历史</li>';
+    if(sum) sum.style.display = 'none';
+    return;
+  }
+  histLoaded = 0;
+  list.innerHTML = '<li class="hist-empty">读取中…</li>';
+  cloud.database.from('zs_admin_push')
+    .select('id, title, body, level, audience, created_at, expires_at')
+    .order('created_at', { ascending: false })
+    .limit(30)
+    .then(function(r){
+      var rows = (r && r.data) || [];
+      if(!rows.length){
+        list.innerHTML = '<li class="hist-empty">还没有推送记录。发第一条试试。</li>';
+        if(sum) sum.style.display = 'none';
+        return;
+      }
+      histLoaded = rows.length;
+      if(sum){
+        sum.style.display = '';
+        sum.innerHTML = '共 <b>' + rows.length + '</b> 条 · 逐条加载已读人数中…';
+      }
+      list.innerHTML = rows.map(function(m){
+        var aud = audText(m.audience);
+        var exp = m.expires_at ? ' · 有效至 ' + esc(String(m.expires_at).slice(0,10)) : '';
+        var expired = m.expires_at && new Date(m.expires_at) < new Date();
+        return '<li' + (expired ? ' class="expired"' : '') + '>'
+          + '<div class="ht"><span class="lv ' + esc(m.level||'info') + '">' + (m.level==='warn'?'重要':'普通') + '</span>'
+          + '<span class="tt">' + esc(m.title) + '</span></div>'
+          + (m.body ? '<div class="hb">' + esc(m.body) + '</div>' : '')
+          + '<div class="hm">#' + m.id + ' · ' + esc(aud) + ' · ' + esc(String(m.created_at||'').slice(0,16).replace('T',' ')) + exp
+          + (expired ? ' · 已过期' : '') + '</div>'
+          + '<div class="hstat" data-msg="' + m.id + '"><span class="sdot"></span>送达统计读取中…</div>'
+          + '</li>';
+      }).join('');
+      /* 逐条读回执人数（逐条可容错，不因一条失败拖垮整表） */
+      rows.forEach(function(m){ loadStat(m.id); });
+    }).catch(function(e){
+      list.innerHTML = '<li class="hist-empty">读取失败：' + esc((e&&e.message)||'') + '</li>';
+      if(sum) sum.style.display = 'none';
+    });
+}
+var statDone = 0, statTotal = 0;
+function loadStat(msgId){
+  cloud.database.from('zs_push_read')
+    .select('id', { count: 'exact', head: true })
+    .eq('message_id', msgId)
+    .then(function(r){
+      var el = document.querySelector('.hstat[data-msg="'+msgId+'"]');
+      var n = (r && typeof r.count === 'number') ? r.count : 0;
+      statDone++; statTotal += n;
+      if(el){
+        el.innerHTML = n > 0
+          ? '<span class="sdot"></span>✓ 已读 ' + n + ' 人（打开详情即计）'
+          : '<span class="sdot"></span>· 暂无已读回执';
+        if(n === 0) el.classList.add('none');
+      }
+      updateSummary();
+    }).catch(function(){ statDone++; updateSummary(); });
+}
+function updateSummary(){
+  var sum = document.getElementById('histSummary');
+  if(!sum || !histLoaded) return;
+  if(statDone >= histLoaded){
+    sum.innerHTML = '共 <b>' + histLoaded + '</b> 条 · 累计已读 <b>' + statTotal + '</b> 人（打开详情即计）';
+  }
+}
+
+/* 刷新按钮 */
+(function(){
+  var btn = document.getElementById('refreshBtn');
+  function doRefresh(){
+    if(btn.classList.contains('busy')) return;
+    btn.classList.add('busy'); btn.textContent = '刷新中…';
+    statDone = 0; statTotal = 0;
+    ensureCloud().then(function(ok){
+      if(ok) loadHistory();
+      setTimeout(function(){ btn.classList.remove('busy'); btn.textContent = '刷新'; }, 600);
+    });
+  }
+  btn.addEventListener('click', doRefresh);
+  btn.addEventListener('keydown', function(ev){ if(ev.key==='Enter'||ev.key===' '){ ev.preventDefault(); doRefresh(); } });
+})();
+
+/* ==== 启动 ==== */
+window.addEventListener('load', function(){
+  setTimeout(function(){
+    ensureCloud().then(function(ok){ if(ok) loadHistory(); else loadHistory(); });
+  }, 100);
+});
+</script>
+</body>
+</html>

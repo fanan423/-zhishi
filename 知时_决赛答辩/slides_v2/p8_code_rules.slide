@@ -1,0 +1,57 @@
+<Slide style={{ width: 1280, height: 720, background: '#FFFFFF', padding: 0, fontFamily: 'Arial', eaFontFamily: 'Microsoft YaHei' }}>
+  <Box style={{ position: 'relative', width: 1280, height: 720 }}>
+    <Box style={{ position: 'absolute', top: 0, left: 0, width: 1280, height: 56, background: '#00653E' }} />
+    <Box style={{ position: 'absolute', top: 56, left: 60, width: 1160, height: 1, background: '#D6E0DB' }} />
+    <Image src="assets/ahau_logo.png" style={{ position: 'absolute', top: 660, right: 96, width: 34, height: 34, opacity: 0.9 }} />
+
+    <Box style={{ position: 'absolute', top: 70, left: 60, width: 1160, height: 62 }}>
+      <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+        <Box style={{ width: 6, height: 34, background: '#F3AE00', borderRadius: 3 }} />
+        <Text style={{ fontSize: 34, color: '#00653E', fontWeight: 'bold' }}>代码展示 · 规则明码写死，不靠感觉</Text>
+      </Box>
+      <Text style={{ fontSize: 15, color: '#6B7C76', marginTop: 4 }}>筛谁、凭什么加分、改坏会被谁拦住——三段都能当场翻到行</Text>
+    </Box>
+
+    <Box style={{ position: 'absolute', top: 150, left: 60, width: 560, height: 232, padding: '14px 18px', background: '#0E2B20', borderRadius: 10 }}>
+      <Text style={{ fontSize: 13, color: '#9FC9B6' }}>web/zhishi-core.js:837 · pushPool：谁进通知列表</Text>
+      <Text style={{ fontSize: 14, color: '#D8EFE2', lineHeight: 1.5, marginTop: 8 }}>{'var byTag = ((profile || {}).interests || []).indexOf(n.event) >= 0;'}</Text>
+      <Text style={{ fontSize: 14, color: '#D8EFE2', lineHeight: 1.5 }}>{'var byKw = hitKeyword(n, profile || {});'}</Text>
+      <Text style={{ fontSize: 14, color: '#D8EFE2', lineHeight: 1.5 }}>{'if (!byTag && !byKw) return false;   // 标签、关键词都不中 → 不进'}</Text>
+      <Text style={{ fontSize: 14, color: '#D8EFE2', lineHeight: 1.5 }}>{'return passesIdentity(n, profile || {});  // 学院归属 且 学历层次'}</Text>
+      <Text style={{ fontSize: 13, color: '#9FC9B6', marginTop: 8 }}>非学生事项（会议/巡察/经费公示）进来第一行就 return false</Text>
+    </Box>
+
+    <Box style={{ position: 'absolute', top: 396, left: 60, width: 560, height: 152, padding: '14px 18px', background: '#0E2B20', borderRadius: 10 }}>
+      <Text style={{ fontSize: 13, color: '#9FC9B6' }}>同一函数末尾 · 同 URL 只留一条</Text>
+      <Text style={{ fontSize: 14, color: '#D8EFE2', lineHeight: 1.5, marginTop: 8 }}>{'if (_seenUrl[u]) return false;   // 采集池与手录撞同一篇'}</Text>
+      <Text style={{ fontSize: 14, color: '#D8EFE2', lineHeight: 1.5 }}>{'_seenUrl[u] = 1; return true;'}</Text>
+      <Text style={{ fontSize: 13, color: '#9FC9B6', marginTop: 6 }}>不去重，推送流里就会出现两张一模一样的卡片</Text>
+    </Box>
+
+    <Box style={{ position: 'absolute', top: 150, left: 644, width: 576, height: 232, padding: '14px 18px', background: '#00653E', borderRadius: 10 }}>
+      <Text style={{ fontSize: 13, color: '#BFD9CC' }}>web/zhishi-core.js:587 · PUSH_WEIGHT：分数是明码表（节选）</Text>
+      <Text style={{ fontSize: 14, color: '#FFFFFF', lineHeight: 1.6, marginTop: 8 }}>{'DUE_TODAY: 40, DUE_3: 28, DUE_7: 12, MATCH_COLLEGE: 22,'}</Text>
+      <Text style={{ fontSize: 14, color: '#FFFFFF', lineHeight: 1.6 }}>{'KW_MATCH: 20, SUBSCRIBED: 16, OPPORTUNITY: 14, NEW: 8,'}</Text>
+      <Text style={{ fontSize: 14, color: '#FFFFFF', lineHeight: 1.6 }}>{'EXPIRED: -40, EXPLAIN_ONLY: -18, NOT_STUDENT: -30, INDIRECT: -14'}</Text>
+      <Text style={{ fontSize: 13, color: '#F3AE00', marginTop: 8 }}>每条推送的理由，都是查这张表算出来的权重</Text>
+    </Box>
+
+    <Box style={{ position: 'absolute', top: 396, left: 644, width: 576, height: 152, padding: 16, background: '#F3F8F5', borderRadius: 10 }}>
+      <Box style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 10 }}>
+        <Text style={{ fontSize: 40, color: '#00653E', fontWeight: 'bold' }}>27/27</Text>
+        <Text style={{ fontSize: 16, color: '#4A5A54', marginBottom: 8 }}>全量自检通过，0 失败</Text>
+      </Box>
+      <Text style={{ fontSize: 14, color: '#4A5A54', lineHeight: 1.5, marginTop: 8 }}>node tools/checks/run_all.js 一次跑完清单里所有守卫</Text>
+      <Text style={{ fontSize: 14, color: '#4A5A54', lineHeight: 1.5 }}>改一处口径，数据血缘 / KPI 同源 / 两端同源会同时报错</Text>
+    </Box>
+
+    <Box style={{ position: 'absolute', top: 566, left: 60, width: 1160, height: 60, justifyContent: 'center' }}>
+      <Text style={{ fontSize: 20, color: '#00653E', fontWeight: 'bold', textAlign: 'center' }}>规则写在代码里、权重写死在表里、改坏被 27 个守卫拦住</Text>
+    </Box>
+
+    <Box style={{ position: 'absolute', top: 670, left: 60, width: 1160, flexDirection: 'row', justifyContent: 'space-between' }}>
+      <Text style={{ fontSize: 14, color: '#6B7C76' }}>知时 · 安农校园信息雷达</Text>
+      <Text style={{ fontSize: 14, color: '#00653E' }}>08</Text>
+    </Box>
+  </Box>
+</Slide>

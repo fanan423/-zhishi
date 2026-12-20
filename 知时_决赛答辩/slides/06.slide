@@ -1,0 +1,54 @@
+<Slide style={{ width: 1280, height: 720, background: '#FFFFFF', padding: 0, fontFamily: 'Arial', eaFontFamily: 'Microsoft YaHei' }}>
+  <Box style={{ position: 'relative', width: 1280, height: 720 }}>
+    <Box style={{ position: 'absolute', top: 0, left: 0, width: 1280, height: 56, background: '#00653E' }} />
+    <Box style={{ position: 'absolute', top: 56, left: 60, width: 1160, height: 1, background: '#D6E0DB' }} />
+    <Image src="assets/ahau_logo.png" style={{ position: 'absolute', top: 660, right: 96, width: 34, height: 34, opacity: 0.9 }} />
+    <Box style={{ position: 'absolute', top: 70, left: 60, width: 1160, height: 62 }}>
+      <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+        <Box style={{ width: 6, height: 34, background: '#F3AE00', borderRadius: 3 }} />
+        <Text style={{ fontSize: 34, color: '#00653E', fontWeight: 'bold' }}>六个差异化亮点</Text>
+      </Box>
+      <Text style={{ fontSize: 15, color: '#6B7C76', marginTop: 4 }}>六点逐条回答同一个问题：凭什么不是现成检索工具的翻版</Text>
+    </Box>
+
+    <Box style={{ position: 'absolute', top: 152, left: 60, width: 1160, height: 440, flexDirection: 'column', gap: 14 }}>
+      <Box style={{ height: 134, flexDirection: 'row', gap: 14 }}>
+        <Box style={{ width: 375, padding: 14, background: '#F7FAF8', border: '1px solid #D6E0DB', borderLeft: '5px solid #E77844', borderRadius: 8 }}>
+          <Text style={{ fontSize: 18, color: '#00653E', fontWeight: 'bold' }}>01 理解后重构</Text>
+          <Text style={{ fontSize: 15, color: '#4A5A54', lineHeight: 1.5, marginTop: 6 }}>不是搬运原文，是读懂再重写成三句人话，每句可核对。</Text>
+        </Box>
+        <Box style={{ width: 375, padding: 14, background: '#E9F3EE', border: '2px solid #00653E', borderRadius: 8 }}>
+          <Text style={{ fontSize: 18, color: '#00653E', fontWeight: 'bold' }}>02 全链路溯源</Text>
+          <Text style={{ fontSize: 15, color: '#1A2420', lineHeight: 1.5, marginTop: 6 }}>引文字符串定位拿真实下标，浓缩与原文双向联动高亮。</Text>
+        </Box>
+        <Box style={{ width: 375, padding: 14, background: '#F7FAF8', border: '1px solid #D6E0DB', borderLeft: '5px solid #E77844', borderRadius: 8 }}>
+          <Text style={{ fontSize: 18, color: '#00653E', fontWeight: 'bold' }}>03 主动划边界</Text>
+          <Text style={{ fontSize: 15, color: '#4A5A54', lineHeight: 1.5, marginTop: 6 }}>七条渠道逐一验证，教务后台明确不做，合规即竞争力。</Text>
+        </Box>
+      </Box>
+      <Box style={{ height: 134, flexDirection: 'row', gap: 14 }}>
+        <Box style={{ width: 375, padding: 14, background: '#F7FAF8', border: '1px solid #D6E0DB', borderLeft: '5px solid #F3AE00', borderRadius: 8 }}>
+          <Text style={{ fontSize: 18, color: '#00653E', fontWeight: 'bold' }}>04 问答带依据</Text>
+          <Text style={{ fontSize: 15, color: '#4A5A54', lineHeight: 1.5, marginTop: 6 }}>13 问 6 组，答案由真实字段算出并附依据；曾把「全校考试」误当机会，加白名单修复。</Text>
+        </Box>
+        <Box style={{ width: 375, padding: 14, background: '#F7FAF8', border: '1px solid #D6E0DB', borderLeft: '5px solid #F3AE00', borderRadius: 8 }}>
+          <Text style={{ fontSize: 18, color: '#00653E', fontWeight: 'bold' }}>05 学院归属过滤</Text>
+          <Text style={{ fontSize: 15, color: '#4A5A54', lineHeight: 1.5, marginTop: 6 }}>各花入各眼：院网通知只推本院；没填学院、明写全校、来源认不出一律放行，三重兜底防误杀。</Text>
+        </Box>
+        <Box style={{ width: 375, padding: 14, background: '#F7FAF8', border: '1px solid #D6E0DB', borderLeft: '5px solid #F3AE00', borderRadius: 8 }}>
+          <Text style={{ fontSize: 18, color: '#00653E', fontWeight: 'bold' }}>06 日历同源</Text>
+          <Text style={{ fontSize: 15, color: '#4A5A54', lineHeight: 1.5, marginTop: 6 }}>日程答「还有几件」，日历答「哪天忙」，同一批数据必然自洽。</Text>
+        </Box>
+      </Box>
+      <Box style={{ height: 124, padding: 16, background: '#00653E', borderRadius: 8, justifyContent: 'center' }}>
+        <Text style={{ fontSize: 24, color: '#FFFFFF', fontWeight: 'bold', textAlign: 'center' }}>判断发生在 AI 这边，不是用户这边</Text>
+        <Text style={{ fontSize: 16, color: '#E9F3EE', textAlign: 'center', marginTop: 8 }}>从「你问它答」的检索，跃迁到「不问也给」的主动预警</Text>
+      </Box>
+    </Box>
+
+    <Box style={{ position: 'absolute', top: 670, left: 60, width: 1160, flexDirection: 'row', justifyContent: 'space-between' }}>
+      <Text style={{ fontSize: 14, color: '#6B7C76' }}>知时 · 安农校园信息雷达</Text>
+      <Text style={{ fontSize: 14, color: '#00653E' }}>10</Text>
+    </Box>
+  </Box>
+</Slide>

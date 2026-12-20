@@ -3,7 +3,7 @@
  * ============================================================================
  *
  * 这是「真正的后端」的浏览器侧入口：通过 WorkBuddy 云服务的免密钥大模型
- * 做实时 AI 推荐，并把画像 / 运行留痕写入云数据库。与 web/zhishi-agent.js
+ * 做实时 AI 推荐，并把运行留痕写入云数据库（画像只存浏览器本地、不上云）。与 web/zhishi-agent.js
  * 的 recommend() 契约同构，页面渲染逻辑一行都不用改。
  *
  * 【为什么单文件 HTML 用全局版 SDK】
@@ -243,25 +243,10 @@
     });
   }
 
-  /** 画像上云（尽力而为）。失败返回 {ok:false,reason} 不抛错。 */
-  function saveProfile(profile) {
-    if (!available()) return Promise.resolve({ ok: false, reason: '云端未就绪' });
-    return cloud.database.from('zs_profile').upsert({
-      client_id: clientId(),
-      profile: profile || {},
-      updated_at: new Date().toISOString()
-    }, { onConflict: 'client_id' }).then(function (r) {
-      return (r && r.error) ? { ok: false, reason: r.error.message } : { ok: true };
-    }).catch(function (e) { return { ok: false, reason: (e && e.message) || '写入失败' }; });
-  }
-
-  function loadProfile() {
-    if (!available()) return Promise.resolve(null);
-    return cloud.database.from('zs_profile').select('profile')
-      .eq('client_id', clientId()).maybeSingle().then(function (r) {
-        return (r && r.data && r.data.profile) || null;
-      }).catch(function () { return null; });
-  }
+  /* 画像存取方法已移除（2026-12-18 安全收口）：
+   * 原 saveProfile / loadProfile 读写 zs_profile 表，该表已撤销匿名/登录用户的
+   * 全部权限并清空，画像只存浏览器 localStorage、不上云。这里不再导出任何画像读写入口，
+   * 避免死代码被误调用。 */
 
   /** 运行留痕上云：证明推荐确实走了实时模型。 */
   function trace(okCount, tried, elapsedMs) {
@@ -273,6 +258,112 @@
     }).then(function (r) {
       return (r && r.error) ? { ok: false, reason: r.error.message } : { ok: true };
     }).catch(function (e) { return { ok: false, reason: (e && e.message) || '留痕失败' }; });
+  }
+
+  /* ================================================================
+   * 管理员定向推送（2026-12-18 新增）
+   * ----------------------------------------------------------------
+   * 数据流：管理后台 --(rpc zs_admin_push_publish,口令在服务端校验)-->
+   *   zs_admin_push 表 --(所有在线用户公开可读)--> 页面按 audience
+   *   本地匹配 + 过期过滤 --> 卡片展示；已读回执写 zs_push_read。
+   *
+   * audience 是页面画像字段的条件组合，仅三种原子条件（与 PROFILE 同源）：
+   *   all                        全部用户
+   *   identityType=本科生          身份类型
+   *   grade=2025级 · 大一          年级
+   *   college=资源与环境学院       学院
+   * 多条件 AND 用 & 连接，如 identityType=本科生&grade=2025级 · 大一
+   *
+   * 安全边界：发布必须持有 zs_admin_token（口令不进前端代码、不进仓库，
+   * 只由管理员在后台输入、经 SECURITY DEFINER 函数在服务端比对）；
+   * 已读回执只有匿名 client_id，无任何个人身份数据。
+   * ================================================================ */
+  function matchAudienceCond(cond, profile) {
+    var s = String(cond || '').trim();
+    if (!s || s === 'all') return true;
+    var parts = s.split('&');
+    for (var i = 0; i < parts.length; i++) {
+      var kv = parts[i].split('=');
+      if (kv.length !== 2) continue;          // 容错：非法片段不拦
+      var key = kv[0].trim(), val = kv[1].trim();
+      if (!key || !val) continue;
+      var pv = profile ? profile[key] : '';
+      if (String(pv || '') !== val) return false; // 值不等 → 不匹配
+    }
+    return true;
+  }
+
+  /** 拉取对当前用户可见的管理员推送（匹配 audience + 未过期 + 未读过滤由调用方做）。
+   *  返回 {ok, items[]}，失败不抛错。 */
+  function fetchAdminPush(profile) {
+    if (!available()) return Promise.resolve({ ok: false, reason: '云端未就绪', items: [] });
+    var p = profile || (global.ZS_DATA && global.ZS_DATA.PROFILE) || null;
+    return cloud.database.from('zs_admin_push')
+      .select('id, title, body, link, link_label, level, audience, created_at, expires_at')
+      .order('created_at', { ascending: false })
+      .limit(50)
+      .then(function (r) {
+        if (r && r.error) return { ok: false, reason: r.error.message, items: [] };
+        var rows = (r && r.data) || [];
+        var now = Date.now();
+        var items = rows.filter(function (row) {
+          if (row.expires_at && new Date(row.expires_at).getTime() < now) return false;
+          return matchAudienceCond(row.audience, p);
+        });
+        return { ok: true, items: items };
+      })
+      .catch(function (e) {
+        return { ok: false, reason: (e && e.message) || '拉取失败', items: [] };
+      });
+  }
+
+  /** 标记一条管理员推送为已读（尽力而为）。已读集合同步缓存到 localStorage，
+   *  供离线渲染用；表上 (message_id, client_id) 唯一约束保证幂等。 */
+  function markAdminRead(messageId) {
+    var key = 'zs_admin_push_read';
+    var read = [];
+    try { read = JSON.parse(global.localStorage.getItem(key) || '[]'); } catch (e) {}
+    if (read.indexOf(messageId) < 0) read.push(messageId);
+    try { global.localStorage.setItem(key, JSON.stringify(read.slice(-200))); } catch (e) {}
+    if (!available()) return Promise.resolve({ ok: false });
+    return cloud.database.from('zs_push_read')
+      .upsert({ message_id: messageId, client_id: clientId() },
+              { onConflict: 'message_id,client_id' })
+      .then(function (r) {
+        return (r && r.error) ? { ok: false, reason: r.error.message } : { ok: true };
+      })
+      .catch(function (e) { return { ok: false, reason: (e && e.message) || '写回执失败' }; });
+  }
+
+  /** 读本地已读集合（页面渲染用，避免每帧都打云端）。 */
+  function localAdminRead() {
+    try { return JSON.parse(global.localStorage.getItem('zs_admin_push_read') || '[]'); } catch (e) { return []; }
+  }
+
+  /** 管理后台专用：发布一条定向推送。口令由管理员在后台页面输入，
+   *  只随这条 RPC 请求发往服务端比对，前端不保存、不写库。 */
+  function adminPushPublish(input) {
+    return ensure().then(function (ok) {
+      if (!ok) return Promise.reject(mkErr('CLOUD_UNAVAILABLE', initErr || '云端不可用'));
+      var q = input || {};
+      if (!q.token) return Promise.reject(mkErr('TOKEN_REQUIRED', '缺少管理员口令'));
+      if (!q.title) return Promise.reject(mkErr('TITLE_REQUIRED', '缺少标题'));
+      return cloud.database.rpc('zs_admin_push_publish', {
+        p_token: q.token,
+        p_title: q.title,
+        p_body: q.body || null,
+        p_link: q.link || null,
+        p_link_label: q.link_label || null,
+        p_level: q.level || 'info',
+        p_audience: q.audience || 'all',
+        p_expires_at: q.expires_at || null
+      }).then(function (r) {
+        if (r && r.error) return Promise.reject(mkErr('PUBLISH_FAILED', r.error.message));
+        var d = (r && r.data);
+        var id = (d && d[0] && (typeof d[0] === 'object' ? d[0].zs_admin_push_publish : d[0]));
+        return { ok: true, id: id, message: '发布成功' };
+      });
+    });
   }
 
   function status() {
@@ -293,10 +384,12 @@
     available: available,
     status: status,
     recommend: recommend,
-    saveProfile: saveProfile,
-    loadProfile: loadProfile,
     trace: trace,
     clientId: clientId,
+    fetchAdminPush: fetchAdminPush,
+    markAdminRead: markAdminRead,
+    localAdminRead: localAdminRead,
+    adminPushPublish: adminPushPublish,
     _config: CFG
   };
 })(window);

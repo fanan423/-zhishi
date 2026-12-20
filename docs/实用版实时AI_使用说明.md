@@ -20,7 +20,7 @@
 | ② 兜底 | WorkBuddy 云 SDK | 本机登录 WorkBuddy 桌面端 | `channel: workbuddy` |
 | ③ 最后 | 规则加权 | 无需任何配置 | `mode: rule` |
 
-**推荐用 ①**：不依赖 WorkBuddy 登录态，换机器、长时间不用也不会过期。这是我们把通道 ① 设为第一优先的原因——之前实测过 WorkBuddy 登录态过期后返回「该能力需要登录后使用」，对「打开即用」是硬伤。
+**推荐用 ①**：不依赖 WorkBuddy 登录态，换机器、长时间不用也不会过期。这是把通道 ① 设为第一优先的原因——之前实测过 WorkBuddy 登录态过期后返回「该能力需要登录后使用」，对「打开即用」是硬伤。
 
 ### 配置自备模型（一次即可）
 
@@ -40,11 +40,58 @@
 
 | provider | 厂商 | 默认 model |
 |---|---|---|
+| `ahau` | **安农大模型公共服务平台** | 不预设（填你密钥授权的模型名） |
 | `deepseek` | DeepSeek | `deepseek-chat` |
 | `dashscope` / `qwen` | 通义千问 | `qwen-plus` |
 | `moonshot` / `kimi` | Kimi | `moonshot-v1-8k` |
 | `zhipu` | 智谱 | `glm-4-flash` |
 | `openai` | OpenAI 官方 | `gpt-4o-mini` |
+
+### 用学校的大模型平台（安农 · Token鲨）
+
+学校平台是 OpenAI 兼容网关，**直接就能用**（实测 `GET https://llmv1.ahau.edu.cn/v1/models` 返回 401 `No api key passed in` = 网关格式正确、只差密钥）：
+
+1. 复制 `config/llm.ahau.example.json` → `config/llm.local.json`，填两项：
+   - `apiKey`：登录大模型公共服务平台 →**「密钥管理」**页申请，**需管理员审核通过**后再复制；
+   - `model`：**「模型广场」**里挑模型，复制它的名字（必须是这把密钥**授权范围内**的模型）。
+2. 启动服务（`一键启动_AI版.bat`）即可。
+3. **不确定卡在哪一环？先跑体检**：
+   `node tools/llm_check.js` —— 按「地址 → 网络 → 密钥 → 模型」四层逐条给结论，
+   还可用 `--list` 列出平台可见的模型、`--model <名字>` 临时换模型试。
+   ⚠️ 默认第 ④ 层会**真发一条**「只回四个字」的最小请求（`/models` 返回 200 只能证明密钥有效，
+   不能证明这个模型名可用——模型名写错、授权范围不含它，只有调用时才暴露），
+   所以**会消耗极少一点点额度**；不想花这一点额度就加 `--no-chat`，
+   此时只做前三层，并明确打印「第 ④ 层未验证，不等于能真调」。
+
+```json
+{
+  "provider": "ahau",
+  "baseUrl": "https://llmv1.ahau.edu.cn/v1",
+  "model": "<模型广场里复制的模型名>",
+  "apiKey": "<密钥管理页复制的密钥>"
+}
+```
+
+⚠️ 三条来自学校说明的硬约束，别踩：
+
+- **接口地址要保留结尾的 `/v1`**（写成 `https://llmv1.ahau.edu.cn` 会 404/返回网页）；
+- **只能校内用**：本机在校园网内可直接连（实测 ping 2ms）；在校外请先登录学校 VPN 客户端；
+- **密钥是学校资产**：不要写进代码、不要提交到仓库、不要发到公开渠道。本配置只在本地服务端进程内读取，`llm.local.json` 已被 `.gitignore` 与打包器排除，不进提交包。
+
+报错对照（来自学校排查表，`chat()` 已在 `hint` 字段里给出同一句）：
+
+| HTTP | 意思 | 怎么办 |
+|---|---|---|
+| 401 | `Invalid API Key` | 密钥没审核通过或复制不全，回「密钥管理」重新复制 |
+| 403 | `Forbidden` | 这把密钥没获该模型的权限，看「密钥管理」的授权范围 |
+| 404 | `Not Found` | 地址漏了 `/v1`，或模型名与「模型广场」不一致 |
+| 429 | `Too Many Requests` | 调用太快或额度不足，降频 / 看「额度管理」 |
+| 400 | `Bad Request` | 该模型不支持某些参数（temperature / response_format 等）→ 本客户端会自动降级重试 |
+
+> 自动降级：`chat()` 默认带 `stream + temperature + response_format`；若平台报
+> 「Streaming is not supported」/「Unsupported parameter」等，会**只去掉被拒的那个参数**
+> 再重试（最多 3 次），并把用过哪些降级写进返回的 `downgraded` 字段留痕。
+> 认证类错误（401/403/404/429/5xx）**不重试**——重试也不会好，直接如实返回。
 
 也可完全自定义 `baseUrl` + `model`（任何 OpenAI 兼容的 `/chat/completions` 端点都行）。
 
@@ -123,7 +170,7 @@ node tools/agent/server.js --port 8787 --host 127.0.0.1
 | 凭证 | 自备 Key 或 WorkBuddy 登录态 | **免密钥** |
 | 后端 | `tools/agent/server.js`（`127.0.0.1:8787`） | WorkBuddy 云服务 |
 | 运行留痕 | `push_out/ai_recommend_run.json` | 云数据库 `zs_ai_trace` |
-| 画像 | 浏览器本地 | 云数据库 `zs_profile`（匿名 `client_id`） |
+| 画像 | 浏览器本地（localStorage） | 浏览器本地（**不上云**；仅随单次推荐请求发给模型） |
 | 来源标注 | `openai-compatible` / `workbuddy` | `workbuddy-cloud` |
 | 离线可用性 | 断网回退构建期快照 | `file://` / Origin 不匹配自动降级 |
 

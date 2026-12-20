@@ -141,7 +141,7 @@
     <view class="kvrow"><text class="kk">最近一次</text><text class="vv">{{stateText}}</text></view>
     <view class="hint">「新收录」就是拿这份记录比出来的 —— 推过的不会再标新，所以不会天天拿同一条烦你。</view>
     <view class="acts">
-      <button class="ab" bindtap="resetState">重置推送记录（全部标为未读）</button>
+      <button class="ab" bindtap="resetState">重置推送记录（全部重新标为「新收录」）</button>
     </view>
   </view>
 

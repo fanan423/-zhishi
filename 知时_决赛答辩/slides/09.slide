@@ -1,0 +1,37 @@
+<Slide style={{ width: 1280, height: 720, background: '#FFFFFF', padding: 0, fontFamily: 'Arial', eaFontFamily: 'Microsoft YaHei' }}>
+  <Box style={{ position: 'relative', width: 1280, height: 720 }}>
+    <Box style={{ position: 'absolute', top: 0, left: 0, width: 1280, height: 56, background: '#00653E' }} />
+    <Box style={{ position: 'absolute', top: 56, left: 60, width: 1160, height: 1, background: '#D6E0DB' }} />
+    <Image src="assets/ahau_logo.png" style={{ position: 'absolute', top: 660, right: 96, width: 34, height: 34, opacity: 0.9 }} />
+
+    <Box style={{ position: 'absolute', top: 70, left: 60, width: 1160, height: 62 }}>
+      <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+        <Box style={{ width: 6, height: 34, background: '#F3AE00', borderRadius: 3 }} />
+        <Text style={{ fontSize: 34, color: '#00653E', fontWeight: 'bold' }}>知时 · 工作原理总览</Text>
+      </Box>
+      <Text style={{ fontSize: 15, color: '#6B7C76', marginTop: 4 }}>一条通知从公开网页到手机提醒的四层链路，模型只用在中间两层、且都在构建期跑完</Text>
+    </Box>
+
+    <Image src="assets/working_flow_trim.png" style={{ position: 'absolute', top: 152, left: 60, width: 660, height: 499 }} />
+
+    <Box style={{ position: 'absolute', top: 152, left: 748, width: 472, height: 499, flexDirection: 'column', gap: 14 }}>
+      <Box style={{ height: 157, flexDirection: 'column', background: '#EFF6F2', borderRadius: 10, padding: 18, borderLeftWidth: 5, borderLeftColor: '#00653E' }}>
+        <Text style={{ fontSize: 18, color: '#00653E', fontWeight: 'bold' }}>核心取舍</Text>
+        <Text style={{ fontSize: 15, color: '#4A5B55', lineHeight: 1.6, marginTop: 8 }}>模型只在采集后、构建期运行；提醒链路零模型依赖，断网也能完整演示</Text>
+      </Box>
+      <Box style={{ height: 157, flexDirection: 'column', background: '#FFF6EC', borderRadius: 10, padding: 18, borderLeftWidth: 5, borderLeftColor: '#E77844' }}>
+        <Text style={{ fontSize: 18, color: '#C0581F', fontWeight: 'bold' }}>关键定性</Text>
+        <Text style={{ fontSize: 15, color: '#6B5A3E', lineHeight: 1.6, marginTop: 8 }}>两道闸门 + 判不出就放行，宁多推一条，也不错杀一条真机会</Text>
+      </Box>
+      <Box style={{ height: 157, flexDirection: 'column', background: '#FDF7E3', borderRadius: 10, padding: 18, borderLeftWidth: 5, borderLeftColor: '#F3AE00' }}>
+        <Text style={{ fontSize: 18, color: '#8A6D00', fontWeight: 'bold' }}>性能优势</Text>
+        <Text style={{ fontSize: 15, color: '#6B5A3E', lineHeight: 1.6, marginTop: 8 }}>130 条通知池、13 类来源，全量链路秒级提醒</Text>
+      </Box>
+    </Box>
+
+    <Box style={{ position: 'absolute', top: 670, left: 60, width: 1160, flexDirection: 'row', justifyContent: 'space-between' }}>
+      <Text style={{ fontSize: 14, color: '#6B7C76' }}>知时 · 安农校园信息雷达</Text>
+      <Text style={{ fontSize: 14, color: '#00653E' }}>05</Text>
+    </Box>
+  </Box>
+</Slide>

@@ -114,6 +114,8 @@ def main():
 
     FORBIDDEN = [
         'config/cloud.local.json', 'cloud.local.json',
+        # 接入学校大模型平台后新增的真实密钥文件（含 apiKey，绝不能随包）
+        'config/llm.local.json', 'llm.local.json',
         '项目评估报告_2026-11-15.md', 'docs/项目评估报告_2026-11-15.md',
         'docs/扣分点优化复核_2026-11-15.md', '扣分点优化复核_2026-11-15.md',
         '_diag.js', 'push_state.json',
@@ -180,6 +182,26 @@ def main():
             # 模板配置在、真实配置不在
             ck('config/cloud.example.json' in ns, '云端模板配置随包（可复现）')
             ck('config/cloud.local.json' not in ns, '真实密钥配置未随包外泄')
+            # 大模型密钥（安农平台 apiKey）：模板要在、真实配置绝不能进包
+            ck('config/llm.ahau.example.json' in ns,
+               '大模型平台模板配置随包（llm.ahau.example.json）')
+            ck('config/llm.local.json' not in ns,
+               '大模型真实密钥未随包外泄（config/llm.local.json）')
+            # 按内容兜底：不管文件名怎么改，包内任何文本条目都不得含真实 key 串
+            leaked = []
+            for nm in ns:
+                if not nm.lower().endswith(('.json', '.js', '.md', '.txt', '.html',
+                                            '.py', '.wxml', '.wxss')):
+                    continue
+                try:
+                    body = z.read(nm).decode('utf-8', 'ignore')
+                except Exception:  # noqa: BLE001
+                    continue
+                if re.search(r'sk-[A-Za-z0-9]{16,}', body) and 'example' not in nm:
+                    leaked.append(nm)
+            ck(not leaked,
+               '包内任何文本条目都不含疑似真实 API Key'
+               + ('' if not leaked else '（命中：' + '、'.join(leaked[:5]) + '）'))
             z.close()
 
     print('\n==============================================')

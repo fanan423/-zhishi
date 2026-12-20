@@ -1,0 +1,68 @@
+<Slide style={{ width: 1280, height: 720, background: '#FFFFFF', padding: 0, fontFamily: 'Arial', eaFontFamily: 'Microsoft YaHei' }}>
+  <Box style={{ position: 'relative', width: 1280, height: 720 }}>
+    {/* 顶部 / 底部装饰带 */}
+    <Box style={{ position: 'absolute', top: 0, left: 0, width: 1280, height: 10, background: '#00653E' }} />
+    <Box style={{ position: 'absolute', top: 10, left: 0, width: 1280, height: 3, background: '#F3AE00' }} />
+    <Box style={{ position: 'absolute', bottom: 0, left: 0, width: 1280, height: 8, background: '#00653E' }} />
+
+    {/* 背景装饰：大浅色圆环（营造层次，不抢文字） */}
+    <Box style={{ position: 'absolute', top: 20, left: 20, width: 320, height: 320, borderRadius: 160, border: '3px solid #E9F3EE' }} />
+    <Box style={{ position: 'absolute', top: 40, right: 20, width: 300, height: 300, borderRadius: 150, border: '3px solid #F3AE00', opacity: 0.15 }} />
+    <Box style={{ position: 'absolute', bottom: 120, left: 20, width: 280, height: 280, borderRadius: 140, border: '3px solid #E77844', opacity: 0.15 }} />
+    <Box style={{ position: 'absolute', bottom: 140, right: 20, width: 260, height: 260, borderRadius: 130, border: '3px solid #4C9C7A', opacity: 0.2 }} />
+
+    {/* 左右对称装饰：金色麦穗色块 + 圆点列 */}
+    <Box style={{ position: 'absolute', top: 200, left: 40, width: 6, height: 280, background: '#F3AE00', borderRadius: 3, opacity: 0.6 }} />
+    <Box style={{ position: 'absolute', top: 200, right: 40, width: 6, height: 280, background: '#F3AE00', borderRadius: 3, opacity: 0.6 }} />
+    <Box style={{ position: 'absolute', top: 226, left: 66, width: 26, height: 26, borderRadius: 13, background: '#E77844', opacity: 0.35 }} />
+    <Box style={{ position: 'absolute', top: 226, right: 66, width: 26, height: 26, borderRadius: 13, background: '#E77844', opacity: 0.35 }} />
+    <Box style={{ position: 'absolute', top: 296, left: 56, width: 16, height: 16, borderRadius: 8, background: '#4C9C7A', opacity: 0.4 }} />
+    <Box style={{ position: 'absolute', top: 296, right: 56, width: 16, height: 16, borderRadius: 8, background: '#4C9C7A', opacity: 0.4 }} />
+    <Box style={{ position: 'absolute', top: 366, left: 70, width: 12, height: 12, borderRadius: 6, background: '#F3AE00', opacity: 0.5 }} />
+    <Box style={{ position: 'absolute', top: 366, right: 70, width: 12, height: 12, borderRadius: 6, background: '#F3AE00', opacity: 0.5 }} />
+    <Box style={{ position: 'absolute', top: 436, left: 58, width: 8, height: 8, borderRadius: 4, background: '#E77844', opacity: 0.4 }} />
+    <Box style={{ position: 'absolute', top: 436, right: 58, width: 8, height: 8, borderRadius: 4, background: '#E77844', opacity: 0.4 }} />
+
+    {/* 中部主视觉区 */}
+    <Box style={{ position: 'absolute', top: 88, left: 0, width: 1280, height: 480, alignItems: 'center' }}>
+      {/* 校徽 */}
+      <Image src="assets/ahau_logo.png" style={{ width: 128, height: 128, marginBottom: 16 }} />
+      {/* 大赛信息 */}
+      <Text style={{ fontSize: 20, color: '#4C9C7A', letterSpacing: 6 }}>2026 "农芯智" AI 智能体创新大赛 · 决赛</Text>
+      {/* 主标题 */}
+      <Text style={{ fontSize: 88, color: '#00653E', fontWeight: 'bold', letterSpacing: 12, lineHeight: 1.1, marginTop: 14 }}>知时</Text>
+      <Box style={{ width: 140, height: 3, background: '#F3AE00', marginTop: 12 }} />
+      <Text style={{ fontSize: 32, color: '#1A2420', letterSpacing: 3, marginTop: 12 }}>安农校园信息雷达</Text>
+      <Text style={{ fontSize: 16, color: '#4A5A54', letterSpacing: 1, marginTop: 8 }}>ZHI SHI · Active Campus Information Radar</Text>
+      {/* 金句 */}
+      <Box style={{ marginTop: 20, padding: '10px 32px', background: '#E9F3EE', borderRadius: 24 }}>
+        <Text style={{ fontSize: 20, color: '#00653E', letterSpacing: 2 }}>好雨知时节，当春乃发生</Text>
+      </Box>
+    </Box>
+
+    {/* 底部数据带：四宫格卡片 */}
+    <Box style={{ position: 'absolute', top: 574, left: 140, width: 1000, height: 74, flexDirection: 'row', gap: 16 }}>
+      <Box style={{ flex: 1, background: '#F3F8F5', border: '1px solid #D6E0DB', borderTop: '4px solid #00653E', borderRadius: 8, alignItems: 'center', justifyContent: 'center' }}>
+        <Text style={{ fontSize: 22, color: '#00653E', fontWeight: 'bold' }}>130 条</Text>
+        <Text style={{ fontSize: 12, color: '#4A5A54', marginTop: 2 }}>通知池 · 124 条真实</Text>
+      </Box>
+      <Box style={{ flex: 1, background: '#F3F8F5', border: '1px solid #D6E0DB', borderTop: '4px solid #F3AE00', borderRadius: 8, alignItems: 'center', justifyContent: 'center' }}>
+        <Text style={{ fontSize: 22, color: '#00653E', fontWeight: 'bold' }}>13 类</Text>
+        <Text style={{ fontSize: 12, color: '#4A5A54', marginTop: 2 }}>来源单位</Text>
+      </Box>
+      <Box style={{ flex: 1, background: '#F3F8F5', border: '1px solid #D6E0DB', borderTop: '4px solid #E77844', borderRadius: 8, alignItems: 'center', justifyContent: 'center' }}>
+        <Text style={{ fontSize: 22, color: '#00653E', fontWeight: 'bold' }}>36+22</Text>
+        <Text style={{ fontSize: 12, color: '#4A5A54', marginTop: 2 }}>构建期真调</Text>
+      </Box>
+      <Box style={{ flex: 1, background: '#F3F8F5', border: '1px solid #D6E0DB', borderTop: '4px solid #4C9C7A', borderRadius: 8, alignItems: 'center', justifyContent: 'center' }}>
+        <Text style={{ fontSize: 22, color: '#00653E', fontWeight: 'bold' }}>断网可演</Text>
+        <Text style={{ fontSize: 12, color: '#4A5A54', marginTop: 2 }}>零外链单文件</Text>
+      </Box>
+    </Box>
+
+    {/* 落款 */}
+    <Box style={{ position: 'absolute', bottom: 26, left: 0, width: 1280, alignItems: 'center' }}>
+      <Text style={{ fontSize: 16, color: '#4A5A54' }}>个人独立完成　·　2026.12</Text>
+    </Box>
+  </Box>
+</Slide>

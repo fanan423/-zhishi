@@ -1,0 +1,41 @@
+<Slide style={{ width: 1280, height: 720, background: '#FFFFFF', padding: 0, fontFamily: 'Arial', eaFontFamily: 'Microsoft YaHei' }}>
+  <Box style={{ position: 'relative', width: 1280, height: 720 }}>
+    <Box style={{ position: 'absolute', top: 0, left: 0, width: 1280, height: 56, background: '#00653E' }} />
+    <Box style={{ position: 'absolute', top: 56, left: 60, width: 1160, height: 1, background: '#D6E0DB' }} />
+    <Image src="assets/ahau_logo.png" style={{ position: 'absolute', top: 660, right: 96, width: 34, height: 34, opacity: 0.9 }} />
+
+    <Box style={{ position: 'absolute', top: 70, left: 60, width: 1160, height: 62 }}>
+      <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+        <Box style={{ width: 6, height: 34, background: '#F3AE00', borderRadius: 3 }} />
+        <Text style={{ fontSize: 34, color: '#00653E', fontWeight: 'bold' }}>代码怎么实现的：四层各对一个真实文件</Text>
+      </Box>
+      <Text style={{ fontSize: 15, color: '#6B7C76', marginTop: 4 }}>不空谈架构——每一层都能翻到对应代码，每一层都有可核验的数字</Text>
+    </Box>
+
+    <Image src="assets/code_arch_trim.png" style={{ position: 'absolute', top: 150, left: 60, width: 1160, height: 452 }} />
+
+    <Box style={{ position: 'absolute', top: 608, left: 60, width: 1158, flexDirection: 'row', gap: 14 }}>
+      <Box style={{ width: 279, flexDirection: 'column', background: '#F7FAF8', border: '1px solid #D6E0DB', borderLeftWidth: 4, borderLeftColor: '#00653E', borderRadius: 6, padding: '6px 10px' }}>
+        <Text style={{ fontSize: 12, color: '#00653E', fontWeight: 'bold' }}>1 采集层 · 确定性</Text>
+        <Text style={{ fontSize: 11, color: '#6B7C76', marginTop: 3 }}>tools/collect_notices.py</Text>
+      </Box>
+      <Box style={{ width: 279, flexDirection: 'column', background: '#FFF6EC', border: '1px solid #D6E0DB', borderLeftWidth: 4, borderLeftColor: '#E77844', borderRadius: 6, padding: '6px 10px' }}>
+        <Text style={{ fontSize: 12, color: '#C0581F', fontWeight: 'bold' }}>2 理解层 · 构建期真调</Text>
+        <Text style={{ fontSize: 11, color: '#6B7C76', marginTop: 3 }}>tools/agent/core.js</Text>
+      </Box>
+      <Box style={{ width: 279, flexDirection: 'column', background: '#FFF6EC', border: '1px solid #D6E0DB', borderLeftWidth: 4, borderLeftColor: '#E77844', borderRadius: 6, padding: '6px 10px' }}>
+        <Text style={{ fontSize: 12, color: '#C0581F', fontWeight: 'bold' }}>3 匹配层 · 构建期真调</Text>
+        <Text style={{ fontSize: 11, color: '#6B7C76', marginTop: 3 }}>tools/agent/recommend.js</Text>
+      </Box>
+      <Box style={{ width: 279, flexDirection: 'column', background: '#F7FAF8', border: '1px solid #D6E0DB', borderLeftWidth: 4, borderLeftColor: '#00653E', borderRadius: 6, padding: '6px 10px' }}>
+        <Text style={{ fontSize: 12, color: '#00653E', fontWeight: 'bold' }}>4 提醒层 · 端上不调模型</Text>
+        <Text style={{ fontSize: 11, color: '#6B7C76', marginTop: 3 }}>miniprogram/utils/wxnotify.js</Text>
+      </Box>
+    </Box>
+
+    <Box style={{ position: 'absolute', top: 670, left: 60, width: 1160, flexDirection: 'row', justifyContent: 'space-between' }}>
+      <Text style={{ fontSize: 14, color: '#6B7C76' }}>知时 · 安农校园信息雷达</Text>
+      <Text style={{ fontSize: 14, color: '#00653E' }}>06</Text>
+    </Box>
+  </Box>
+</Slide>

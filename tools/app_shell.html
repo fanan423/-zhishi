@@ -739,49 +739,19 @@ function levelLabel(n){
   if(cd === 0) return '今天';
   return 'D-'+cd;
 }
-/* 身份匹配与 miniprogram/utils/identity.js 完全同源 ——
-   注意：这里不"逐关键词命中就判死"。原文写「本科生、研究生」是并列接收范围，
-   两类都该收到；早期实现把它错判成"只给研究生"，把本科生漏了。 */
-function matchAudience(aud, p){
-  var a = String(aud||''); if(!a) return true;
-  p = p || {};
-
-  var isBen  = /本科/.test(a);
-  var isGrad = /研究生|硕士|博士/.test(a);
-  var isStaffOnly = /教职工|教师|在职/.test(a) && !isBen && !isGrad;
-  var myType = String(p.identityType||'');
-  var mineGrad = /研究生|硕士|博士/.test(myType);
-
-  if(isStaffOnly){
-    if(myType !== '教职工') return false;
-  } else if(isBen && isGrad){
-    /* 并列 = 全校学生都收，谁都不排除 */
-    if(myType === '教职工') return false;
-  } else if(isGrad && !isBen){
-    if(!mineGrad) return false;
-  } else if(isBen && !isGrad){
-    if(mineGrad || myType === '教职工') return false;
-  }
-
-  var GK = [['2025级','2025级 · 大一'],['2026级','2026级 · 大一'],
-    ['2024级','2024级 · 大二'],['2023级','2023级 · 大三'],['2022级','2022级 · 大四']];
-  var hits = GK.filter(function(g){ return a.indexOf(g[0])>=0; });
-  var myGrade = String(p.grade||'');
-  if(hits.length){
-    var ok = hits.some(function(g){ return myGrade.indexOf(g[0])>=0 || myGrade===g[1]; });
-    if(!ok) return false;
-  } else if(/大一/.test(a) && /新生/.test(a)){
-    if(/\d{4}级/.test(myGrade) && myGrade.indexOf('大一')<0) return false;
-  } else if(/毕业生|大四/.test(a) && !/就业|招聘/.test(a)){
-    if(/\d{4}级/.test(myGrade) && myGrade.indexOf('大四')<0 && myGrade.indexOf('研')<0) return false;
-  }
-
-  return true;
-}
-function passesIdentity(n, p){
-  var aud = (n.audience && n.audience!=='原文未明确说明') ? n.audience : (n.title||'');
-  return matchAudience(aud, p);
-}
+/* 身份匹配：**唯一实现在 web/zhishi-core.js**（与 miniprogram/utils/identity.js 同源），
+ * 这里只做转发，不再各存一份副本。
+ *
+ * 为什么必须转发（2026-12-18 v5.4.7 修）：外壳里曾抄了一份本地副本，而副本漏了两件事 ——
+ *   ① 没调 matchCollege（学院过滤）：机械与车辆工程学院的考试安排、非学生事项（行政/新闻）
+ *      都会被算进"和我有关" → 我的页写「按当前身份将收到 31 条」，推送流只给 21 条，
+ *      同一份档案两个数互相打脸；
+ *   ② 没做「本科教学 / 本科毕业论文」这类组合词剔除（core 版在 2026-11 修过，
+ *      不剔除会把这类通知对研究生误排除）。
+ * 教训：同源守卫（check_parity.py）只查了"两端都有 matchCollege"，没查"第三份副本" ——
+ * 少一份副本，就少一个漂移点。 */
+function matchAudience(aud, p){ return CORE.matchAudience(aud, p); }
+function passesIdentity(n, p){ return CORE.passesIdentity(n, p); }
 
 /* ---------- 状态 ---------- */
 var STATE = { tab:'radar', detailId:null, sub:'main', theme: LS.get('theme','light'), digestWindow:3 };
@@ -1027,31 +997,38 @@ function pushCard(n){
  * ================================================================ */
 function viewTimeline(){
   var interests = PROFILE.interests || [];
-  var items = NOTICES.filter(function(n){ return isRelevant(n, PROFILE); });
+  /* 与推送流同一候选池（含同 URL 去重）：日程/汇总早期用裸 isRelevant，
+   * 于是 36671 那对重复通知在这两页各出现两次（2026-12-18 v5.4.7 修）。 */
+  var items = CORE.pushPool(NOTICES, PROFILE);
   var bins = [
     {k:'now', label:'今天截止', test:function(cd){return cd===0;}},
     {k:'soon', label:'三天内', test:function(cd){return cd>0&&cd<=3;}},
     {k:'week', label:'一周内', test:function(cd){return cd>3&&cd<=7;}},
     {k:'month', label:'本月内', test:function(cd){return cd>7&&cd<=30;}},
-    {k:'far', label:'更远 / 长期有效', test:function(cd){return cd===null||cd>30;}}
+    {k:'far', label:'更远 / 长期有效', test:function(cd){return cd===null||cd>30;}},
+    /* 已过期必须单独成桶：早期 5 个桶都不含 cd<0，
+     * 于是抬头写「31 条通知」而下面只列 19 条，剩下的 12 条凭空消失。
+     * 归档但不隐藏（与推送档一致：过期只是不打扰，不是查不到）。 */
+    {k:'exp', label:'已过期（归档）', test:function(cd){return typeof cd==='number' && cd<0;}}
   ];
   var h = '';
   var idx = CORE.getStats(NOTICES, interests);
   h += '<div class="sec">知时指数 <span class="secsub">· 越靠前越急</span></div>';
   var hi = items.filter(function(n){return levelOf(n)==='hi';}).length;
-  var score = Math.min(100, hi*14 + items.length*3);
-  var lvl = score>=70?'lv-high':(score>=40?'lv-mid':'');
+  var idxo = CORE.urgencyIndex(items);
+  var score = idxo.score, lvl = idxo.level;
   h += '<div class="sumcard '+lvl+'"><div class="sumlb">当前关注范围内</div>'
     + '<div class="sumtx">'+items.length+' 条通知，其中 '+hi+' 条 3 天内要办。</div>'
     + '<div class="sumidx"><span class="sin">知时指数</span><span class="siv">'+score+'</span>'
-    + '<span class="sil">'+(score>=70?'要抓紧':(score>=40?'有几件要留意':'比较从容'))+'</span></div></div>';
+    + '<span class="sil">'+idxo.label+'</span></div></div>';
 
   bins.forEach(function(b){
     var list = items.filter(function(n){ return b.test(n._cd); })
       .sort(function(a,b2){ var ca=a._cd===null?9999:a._cd, cb=b2._cd===null?9999:b2._cd; return ca-cb; });
     if(!list.length) return;
     h += '<div class="bin"><div class="binh '+(b.k==='now'?'now':'')+'">'
-      + '<span class="bdot"></span>'+b.label+'<span class="bcnt">'+list.length+' 条</span></div>';
+      + '<span class="bdot"></span>'+b.label+'<span class="bcnt">'+list.length+' 条</span>'
+      + (b.k==='exp' ? '<span class="secsub" style="margin-left:6px">只供回看，不再打扰</span>' : '')+'</div>';
     list.forEach(function(n){
       h += '<div class="icard '+(levelOf(n)==='hi'?'hi':'')+'" onclick="APP.openDetail(\''+n.id+'\')">'
         + '<div class="ii"><div class="it">'+esc(n.title)+'</div>'
@@ -1070,12 +1047,17 @@ function viewTimeline(){
  * ================================================================ */
 function viewDigest(){
   var interests = PROFILE.interests || [];
-  var items = NOTICES.filter(function(n){ return isRelevant(n, PROFILE); });
+  /* 与推送流同一候选池（含同 URL 去重）：日程/汇总早期用裸 isRelevant，
+   * 于是 36671 那对重复通知在这两页各出现两次（2026-12-18 v5.4.7 修）。 */
+  var items = CORE.pushPool(NOTICES, PROFILE);
   var win = STATE.digestWindow || 3;
   var outer = win===3 ? 7 : (win===7 ? 30 : 60);
   var mustLabel = win===3 ? '三天内要办' : (win===7 ? '七天内要办' : '三十天内要办');
   var watchLabel = win===3 ? '本周留意' : (win===7 ? '后续留意' : '更远留意');
-  var must = items.filter(function(n){ return n._cd!==null && n._cd<=win; })
+  /* 下界必须 ≥ 0：已过期（_cd < 0）不是"三天内要办"。早期写成 `_cd <= win`
+   * 没有下界 → 全部过期条目被算成"今天起 N 条在 3 天内截止"，同一屏卡片
+   * 又标着"已过期"，自己打自己（2026-12-18 修，与小程序 store.feedSections 同源）。 */
+  var must = items.filter(function(n){ return n._cd!==null && n._cd>=0 && n._cd<=win; })
     .sort(function(a,b){return a._cd-b._cd;});
   var watch = items.filter(function(n){ return n._cd!==null && n._cd>win && n._cd<=outer; })
     .sort(function(a,b){return a._cd-b._cd;});
@@ -1102,13 +1084,13 @@ function viewDigest(){
   if(watch.length) sents.push('另有 '+watch.length+' 条在 '+outer+' 天内到期');
   sents.push('你关注的 '+interests.length+' 类共命中 '+items.length+' 条');
   var hi = items.filter(function(n){return levelOf(n)==='hi';}).length;
-  var score = Math.min(100, hi*14 + items.length*3);
-  var lvl = score>=70?'lv-high':(score>=40?'lv-mid':'');
+  var idxo = CORE.urgencyIndex(items);
+  var score = idxo.score, lvl = idxo.level;
 
   h += '<div class="sumcard '+lvl+'"><div class="sumlb">一句话总结</div>';
   sents.forEach(function(s){ h += '<div class="sumtx">'+esc(s)+'。</div>'; });
   h += '<div class="sumidx"><span class="sin">知时指数</span><span class="siv">'+score+'</span>'
-    + '<span class="sil">'+(score>=70?'要抓紧':(score>=40?'有几件要留意':'比较从容'))+'</span></div></div>';
+    + '<span class="sil">'+idxo.label+'</span></div></div>';
 
   if(must.length){
     h += '<div class="sec red">⏰ '+mustLabel+' · '+must.length+' 件</div>';
@@ -1330,10 +1312,11 @@ function viewMine(){
   if(STATE.sub === 'push') return viewPushSettings();
 
   var interests = PROFILE.interests || [];
-  var reach = NOTICES.filter(function(n){ return isRelevant(n, PROFILE); }).length;
-  var reachUrgent = NOTICES.filter(function(n){
-    return isRelevant(n, PROFILE) && levelOf(n)==='hi';
-  }).length;
+  /* 与推送流同一口径：CORE.pushPool（标签/关键词 + 身份含学院 − 非学生事项 − 同 URL 重复）。
+   * 早期这里是裸 filter(isRelevant)，没去重、没剔非学生 → 我的页 31 / 推送流 21 打架。 */
+  var reachPool = CORE.pushPool(NOTICES, PROFILE);
+  var reach = reachPool.length;
+  var reachUrgent = reachPool.filter(function(n){ return levelOf(n)==='hi'; }).length;
   var total = NOTICES.length, realCnt = NOTICES.filter(function(n){return n.real;}).length;
   var P = buildPushCards();
 
@@ -1402,15 +1385,19 @@ function viewMine(){
     sugs.forEach(function(w){ h += '<span class="kwsug-w" onclick="APP.tapSuggest(\''+esc(w)+'\')">+ '+esc(w)+'</span>'; });
     h += '</div>';
   }
-  var kwReach = 0, kwUrgent = 0;
+  /* 关键词命中数要**去重**：一条通知同时命中「正大杯」和「挑战杯」只算 1 条，
+   * 早期逐关键词累加会把同一条数两次，让"可命中 N 条"虚高。 */
+  var kwHit = {}, kwUrgentHit = {};
   kws.forEach(function(kw){
     var keys = CORE.normKeyword(kw); if(!keys) return;
     NOTICES.forEach(function(n){
       if(CORE.noticeHaystack(n).indexOf(keys)>=0 && passesIdentity(n, PROFILE)){
-        kwReach++; if(levelOf(n)==='hi') kwUrgent++;
+        kwHit[n.id] = 1;
+        if(levelOf(n)==='hi') kwUrgentHit[n.id] = 1;
       }
     });
   });
+  var kwReach = Object.keys(kwHit).length, kwUrgent = Object.keys(kwUrgentHit).length;
   h += '<div class="hint">' + (kws.length
       ? '已订 '+kws.length+' / '+CORE.MAX_KEYWORDS+' 个关键词 · 按当前身份可命中 <span class="reach">'+kwReach+'</span> 条通知'
         + (kwUrgent?'<span class="reachw">（含 '+kwUrgent+' 条紧急）</span>':'')
@@ -1766,7 +1753,7 @@ function viewPushSettings(){
     + '最近一次：<b>'+(st.lastPushAt ? fmtTs(st.lastPushAt) : '尚未推送')+'</b><br>'
     + '<span style="color:var(--txt-3)">「新收录」就是拿这个记录比出来的 —— 推过的不会再标新，'
     + '所以不会天天拿同一条烦你。</span></div>'
-    + '<div class="acts" style="margin-top:10px"><button class="ab" onclick="APP.resetPush()">重置推送记录（全部标为未读）</button></div>'
+    + '<div class="acts" style="margin-top:10px"><button class="ab" onclick="APP.resetPush()">重置推送记录（全部重新标为「新收录」）</button></div>'
     + '</div>';
 
   /* 当前通知列表预览 */
@@ -2332,7 +2319,7 @@ window.APP = {
   copyDigest:function(){
     var interests=PROFILE.interests||[];
     var items=NOTICES.filter(function(n){ return isRelevant(n, PROFILE); });
-    var must=items.filter(function(n){return n._cd!==null && n._cd<=3;});
+    var must=items.filter(function(n){return n._cd!==null && n._cd>=0 && n._cd<=3;});
     var s='【知时 · 今日汇总】'+summary()+'\n';
     if(must.length) s+='三天内要办 '+must.length+' 件：\n';
     must.forEach(function(n){ s+='· '+n.title+'（'+levelLabel(n)+'，截止 '+n.deadline+'）\n'; });

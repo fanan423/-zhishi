@@ -521,6 +521,37 @@
     return { collected: notices.length, realCnt: realCnt, understood: understood, tagCnt: tagCnt, matched: matched };
   }
 
+  /* 知时指数：把"这一屏有多少急事"压成一个 0-100 的数。
+   * 与 miniprogram/utils/store.js 的 urgencyIndex() **同一算式、同一档位**
+   * （文案按各自界面习惯：网页版短标签「要抓紧/有几件要留意/比较从容」，
+   *   小程序长句「今天事不少，建议先看/…」，档位阈值同为 70/40）。
+   *   只统计 cd >= 0 的条目 —— 已过期、长期有效的不构成紧迫度。
+   *   加权求和后 log 型压缩到 0-100（条数多也不顶格）。
+   * 早期网页版写成 `Math.min(100, hi*14 + items.length*3)`，两个毛病：
+   *   ① 条数权重（*3）压过紧迫度，31 条无急事的关注面就 93 分；
+   *   ② 把已过期条目也算了进去 → 同一屏出现「指数 93 / 要抓紧」与
+   *      「今天没有临近截止的事」并存的自我矛盾（2026-12-18 修）。
+   * level 用网页版 CSS 类名（lv-high / lv-mid / ''）。 */
+  function urgencyIndex(items) {
+    var now = 0, d3 = 0, week = 0;
+    var nNow = 0, nD3 = 0, nWeek = 0;
+    (items || []).forEach(function (n) {
+      var cd = (typeof n._cd === 'number') ? n._cd : n.countdown;
+      if (typeof cd !== 'number' || cd < 0) return;
+      if (cd === 0) { now += 2; nNow++; }
+      else if (cd <= 3) { d3 += 1.5; nD3++; }
+      else if (cd <= 7) { week += 0.8; nWeek++; }
+    });
+    var raw = now * 10 + d3 * 7 + week * 3;
+    var score = Math.round(100 * (1 - Math.exp(-raw / 60)));
+    return {
+      score: score,
+      level: score >= 70 ? 'lv-high' : (score >= 40 ? 'lv-mid' : ''),
+      label: score >= 70 ? '要抓紧' : (score >= 40 ? '有几件要留意' : '比较从容'),
+      now: nNow, d3: nD3, week: nWeek, total: (items || []).length
+    };
+  }
+
   /* ============================================================
    * 六、主动推送引擎（与 miniprogram/utils/push.js 同源）
    * ============================================================
@@ -799,6 +830,37 @@
    * 构建通知列表。notices 是候选池（调用方已按档案筛过，或传全池由本函数筛）。
    * opts: { limit, profile, seenIds, filter:true }
    */
+  /* 推送候选池：与我有关（标签 OR 关键词）+ 过身份（含学院）− 非学生事项 − 同 URL 重复。
+   * 抽成独立函数，让「我的」页的「按当前身份将收到 N 条」与推送流用**同一口径**计数
+   * （2026-12-18 v5.4.7：此前我的页自己 filter 一遍 isRelevant，没做 URL 去重也没剔非学生，
+   *  于是我的页写 31 / 推送流 21，同一份档案两个数互相打脸）。 */
+  function pushPool(notices, profile, opts) {
+    opts = opts || {};
+    var pool = (notices || []).filter(function (n) {
+      if (opts.filter === false) return true;
+      /* 非学生事项（纪委会议/巡察/值班表/经费公示/学校新闻…）不进通知列表 */
+      if (String(n.audience || '').indexOf('非学生事项') >= 0) return false;
+      /* 与我有关 = 命中订阅标签 OR 命中自定义关键词；两条口径与小程序 store.isRelevant 同源 */
+      var byTag = ((profile || {}).interests || []).indexOf(n.event) >= 0;
+      var byKw = hitKeyword(n, profile || {});
+      if (!byTag && !byKw) return false;
+      return passesIdentity(n, profile || {});
+    });
+
+    /* 同一篇通知（同 URL）只留一条：采集池与手录可能各收一次同一个页面，
+     * 不去重会在推送流里出现两张一模一样的卡片。按源数组顺序取第一条
+     * （与分数无关，稳定），无 url 的条目（演示样例等）不参与去重。
+     * 与小程序 miniprogram/utils/push.js 同源（2026-12-18 v5.4.6）。 */
+    var _seenUrl = {};
+    return pool.filter(function (n) {
+      var u = String(n.url || '').trim();
+      if (!u) return true;
+      if (_seenUrl[u]) return false;
+      _seenUrl[u] = 1;
+      return true;
+    });
+  }
+
   function buildPush(notices, opts) {
     opts = opts || {};
     var profile = opts.profile || {};
@@ -807,16 +869,7 @@
     (opts.seenIds || []).forEach(function (id) { seen[id] = 1; });
     var fbm = opts.feedback || null;   /* { readTags:{标签:true}, staleIds:{id:true} } 可选 */
 
-    var pool = (notices || []).filter(function (n) {
-      if (opts.filter === false) return true;
-      /* 非学生事项（纪委会议/巡察/值班表/经费公示/学校新闻…）不进通知列表 */
-      if (String(n.audience || '').indexOf('非学生事项') >= 0) return false;
-      /* 与我有关 = 命中订阅标签 OR 命中自定义关键词；两条口径与小程序 store.isRelevant 同源 */
-      var byTag = (profile.interests || []).indexOf(n.event) >= 0;
-      var byKw = hitKeyword(n, profile);
-      if (!byTag && !byKw) return false;
-      return passesIdentity(n, profile);
-    });
+    var pool = pushPool(notices, profile, { filter: opts.filter });
 
     var cards = pool.map(function (n) {
       var lv = levelOfCd(n.countdown);
@@ -833,6 +886,13 @@
       o.pushLevel = lv;
       o.pushLevelLabel = meta.label;
       o.pushLevelIcon = meta.icon;
+      /* 徽标要跟倒计时说同一句话：过期条目 pushLevel 也是 far（归档档，不打扰），
+       * 但徽标再写「长期有效」就和卡片右下角的「已过期」自相矛盾
+       * （2026-12-18 修，与小程序 push.js 同源）。pushLevel 不动 —— 分档/分箱全部依赖它。 */
+      if (typeof n.countdown === 'number' && n.countdown < 0) {
+        o.pushLevelLabel = '已过期';
+        o.pushLevelIcon = '⚫';
+      }
       o.pushScore = scoreFromReasons(reasons);
       o.pushRaw = rawScore;   /* 未夹零原始分：同分细分用（过期条目都夹 0 后靠它排序） */
       o.pushReasons = reasons;
@@ -1497,6 +1557,7 @@
     matchByTag: matchByTag,
     tagCounts: tagCounts,
     getStats: getStats,
+    urgencyIndex: urgencyIndex,
     noticeCollege: noticeCollege,
     matchCollege: matchCollege,
     matchAudience: matchAudience,
@@ -1515,6 +1576,7 @@
     pushScoreFromReasons: scoreFromReasons,
     pushPublishAge: publishAge,
     buildPush: buildPush,
+    pushPool: pushPool,
     pushBuckets: pushBuckets,
     /* 自定义关键词订阅（与 miniprogram/utils/subscribe.js 同源） */
     normKeyword: normKeyword,

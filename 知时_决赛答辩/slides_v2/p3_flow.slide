@@ -1,0 +1,63 @@
+<Slide style={{ width: 1280, height: 720, background: '#FFFFFF', padding: 0, fontFamily: 'Arial', eaFontFamily: 'Microsoft YaHei' }}>
+  <Box style={{ position: 'relative', width: 1280, height: 720 }}>
+    <Box style={{ position: 'absolute', top: 0, left: 0, width: 1280, height: 56, background: '#00653E' }} />
+    <Box style={{ position: 'absolute', top: 56, left: 60, width: 1160, height: 1, background: '#D6E0DB' }} />
+    <Image src="assets/ahau_logo.png" style={{ position: 'absolute', top: 660, right: 96, width: 34, height: 34, opacity: 0.9 }} />
+
+    <Box style={{ position: 'absolute', top: 70, left: 60, width: 1160, height: 62 }}>
+      <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+        <Box style={{ width: 6, height: 34, background: '#F3AE00', borderRadius: 3 }} />
+        <Text style={{ fontSize: 34, color: '#00653E', fontWeight: 'bold' }}>工作逻辑：一条通知走完四层</Text>
+      </Box>
+      <Text style={{ fontSize: 15, color: '#6B7C76', marginTop: 4 }}>采集 → 理解 → 匹配 → 提醒；模型只在中间两层、且都在构建期一次跑完</Text>
+    </Box>
+
+    <Box style={{ position: 'absolute', top: 160, left: 60, width: 1160, height: 214, flexDirection: 'row', gap: 10, alignItems: 'center' }}>
+      <Box style={{ width: 250, height: 196, padding: 16, background: '#F7FAF8', border: '1px solid #D6E0DB', borderTop: '5px solid #E77844', borderRadius: 10 }}>
+        <Text style={{ fontSize: 20, color: '#00653E', fontWeight: 'bold' }}>1 采集层</Text>
+        <Text style={{ fontSize: 15, color: '#4A5A54', lineHeight: 1.5, marginTop: 8 }}>注册表驱动，聚合公开通知页</Text>
+        <Box style={{ marginTop: 12, padding: '5px 10px', background: '#E9F3EE', borderRadius: 5, alignSelf: 'flex-start' }}><Text style={{ fontSize: 13, color: '#00653E' }}>确定性采集器 · 20 个源</Text></Box>
+      </Box>
+      <Text style={{ fontSize: 20, color: '#4C9C7A' }}>→</Text>
+      <Box style={{ width: 250, height: 196, padding: 16, background: '#E9F3EE', border: '2px solid #00653E', borderTop: '5px solid #F3AE00', borderRadius: 10 }}>
+        <Text style={{ fontSize: 20, color: '#00653E', fontWeight: 'bold' }}>2 理解层</Text>
+        <Text style={{ fontSize: 15, color: '#1A2420', lineHeight: 1.5, marginTop: 8 }}>抽五要素 + 浓缩要点 + 引文锚点</Text>
+        <Box style={{ marginTop: 12, padding: '5px 10px', background: '#00653E', borderRadius: 5, alignSelf: 'flex-start' }}><Text style={{ fontSize: 13, color: '#FFFFFF' }}>构建期真调 36/36</Text></Box>
+      </Box>
+      <Text style={{ fontSize: 20, color: '#4C9C7A' }}>→</Text>
+      <Box style={{ width: 250, height: 196, padding: 16, background: '#E9F3EE', border: '2px solid #00653E', borderTop: '5px solid #F3AE00', borderRadius: 10 }}>
+        <Text style={{ fontSize: 20, color: '#00653E', fontWeight: 'bold' }}>3 匹配层</Text>
+        <Text style={{ fontSize: 15, color: '#1A2420', lineHeight: 1.5, marginTop: 8 }}>画像 × 事件，AI 重排 + 规则保底</Text>
+        <Box style={{ marginTop: 12, padding: '5px 10px', background: '#00653E', borderRadius: 5, alignSelf: 'flex-start' }}><Text style={{ fontSize: 13, color: '#FFFFFF' }}>构建期真调 22/22</Text></Box>
+      </Box>
+      <Text style={{ fontSize: 20, color: '#4C9C7A' }}>→</Text>
+      <Box style={{ width: 250, height: 196, padding: 16, background: '#F7FAF8', border: '1px solid #D6E0DB', borderTop: '5px solid #E77844', borderRadius: 10 }}>
+        <Text style={{ fontSize: 20, color: '#00653E', fontWeight: 'bold' }}>4 提醒层</Text>
+        <Text style={{ fontSize: 15, color: '#4A5A54', lineHeight: 1.5, marginTop: 8 }}>倒计时卡片 + 分类订阅 + 主动送达</Text>
+        <Box style={{ marginTop: 12, padding: '5px 10px', background: '#E9F3EE', borderRadius: 5, alignSelf: 'flex-start' }}><Text style={{ fontSize: 13, color: '#00653E' }}>端上不实时调模型</Text></Box>
+      </Box>
+    </Box>
+
+    <Box style={{ position: 'absolute', top: 396, left: 60, width: 1160, height: 150, flexDirection: 'row', gap: 20 }}>
+      <Box style={{ width: 560, padding: 16, background: '#F3F8F5', borderRadius: 10 }}>
+        <Text style={{ fontSize: 19, color: '#00653E', fontWeight: 'bold' }}>闸门一 · 时效过滤</Text>
+        <Text style={{ fontSize: 15, color: '#4A5A54', lineHeight: 1.5, marginTop: 8 }}>发布日早于 2025-01-01 的通知直接丢弃，旧闻不冒充新闻。</Text>
+        <Text style={{ fontSize: 14, color: '#4C9C7A', lineHeight: 1.5, marginTop: 6 }}>20 个源：11 源跑通、8 源被 WAF 拦截如实记录、1 源保留。</Text>
+      </Box>
+      <Box style={{ width: 560, padding: 16, background: '#F3F8F5', borderRadius: 10 }}>
+        <Text style={{ fontSize: 19, color: '#00653E', fontWeight: 'bold' }}>闸门二 · 价值过滤</Text>
+        <Text style={{ fontSize: 15, color: '#4A5A54', lineHeight: 1.5, marginTop: 8 }}>双正则拦截非学生事项与噪音条目，进池之前先过一遍。</Text>
+        <Text style={{ fontSize: 14, color: '#4C9C7A', lineHeight: 1.5, marginTop: 6 }}>121 条采集 + 3 条手录 = 124 条真实通知；6 条演示样例标注来源。</Text>
+      </Box>
+    </Box>
+
+    <Box style={{ position: 'absolute', top: 566, left: 60, width: 1160, height: 50, justifyContent: 'center' }}>
+      <Text style={{ fontSize: 20, color: '#00653E', fontWeight: 'bold', textAlign: 'center' }}>断网读快照、如实标注非实时——所以现场能完整演示</Text>
+    </Box>
+
+    <Box style={{ position: 'absolute', top: 670, left: 60, width: 1160, flexDirection: 'row', justifyContent: 'space-between' }}>
+      <Text style={{ fontSize: 14, color: '#6B7C76' }}>知时 · 安农校园信息雷达</Text>
+      <Text style={{ fontSize: 14, color: '#00653E' }}>03</Text>
+    </Box>
+  </Box>
+</Slide>

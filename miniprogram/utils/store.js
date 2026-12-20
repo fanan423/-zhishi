@@ -378,8 +378,11 @@ function feedSections() {
   const urgent = [], soon = [], later = [];
   feed.forEach(n => {
     const cd = n.countdown;
-    if (typeof cd === 'number' && cd <= 3) urgent.push(n);
-    else if (typeof cd === 'number' && cd <= 7) soon.push(n);
+    /* 下界必须 ≥ 0：已过期（cd < 0）不是"三天内要办"，否则汇总页会写成
+     * "今天起 N 条在三天内截止"而同一屏每张卡标着"已过期"（2026-12-18 修，
+     * 与网页版 viewDigest 同源）。过期条目落回 later（归档），不参与打扰。 */
+    if (typeof cd === 'number' && cd >= 0 && cd <= 3) urgent.push(n);
+    else if (typeof cd === 'number' && cd > 3 && cd <= 7) soon.push(n);
     else later.push(n);
   });
   return { urgent, soon, later, all: feed };

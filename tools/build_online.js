@@ -68,6 +68,8 @@ function main() {
     '      if(s && s.ok){',
     '        /* 云就绪后：刷新页面 AI 推荐区块；同时直调一次确保在线版打开必有真调留痕 */',
     '        if(window.APP && typeof APP.refreshRecommend==="function") APP.refreshRecommend();',
+    '        /* 管理员定向通知：云就绪即拉一次（loadAdminPush 内部自带 ZS_CLOUD 判空） */',
+    '        if(typeof loadAdminPush==="function") loadAdminPush();',
     '        ZS_CLOUD.recommend({limit:3}).catch(function(){});',
     '        /* 在线自检模式 ?selftest=1：把真调结果直接显示出来，供评审现场核验真后端 */',
     '        if(/selftest=1/.test(location.search)){',

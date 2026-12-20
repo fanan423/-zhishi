@@ -1,0 +1,25 @@
+<Slide style={{ width: 1280, height: 720, background: '#FFFFFF', padding: 0, fontFamily: 'Arial', eaFontFamily: 'Microsoft YaHei' }}>
+  <Box style={{ position: 'relative', width: 1280, height: 720 }}>
+    <Box style={{ position: 'absolute', top: 0, left: 0, width: 1280, height: 8, background: '#00653E' }} />
+    <Box style={{ position: 'absolute', bottom: 0, left: 0, width: 1280, height: 6, background: '#00653E' }} />
+    <Box style={{ position: 'absolute', top: 96, left: 0, width: 1280, height: 470, alignItems: 'center', justifyContent: 'center' }}>
+      <Box style={{ width: 1100, alignItems: 'center', gap: 22 }}>
+        <Text style={{ fontSize: 20, color: '#4C9C7A', letterSpacing: 6 }}>2026 "农芯智" AI 智能体创新大赛 · 决赛</Text>
+        <Text style={{ fontSize: 92, color: '#00653E', fontWeight: 'bold', letterSpacing: 12, lineHeight: 1.1 }}>知时</Text>
+        <Box style={{ width: 120, height: 2, background: '#F3AE00' }} />
+        <Text style={{ fontSize: 32, color: '#1A2420', letterSpacing: 3 }}>安农校园信息雷达</Text>
+        <Text style={{ fontSize: 16, color: '#4A5A54', letterSpacing: 1 }}>ZHI SHI · Active Campus Information Radar</Text>
+        <Text style={{ fontSize: 20, color: '#4A5A54', marginTop: 10 }}>好雨知时节，当春乃发生</Text>
+      </Box>
+    </Box>
+    <Box style={{ position: 'absolute', top: 574, left: 160, width: 960, height: 58, background: '#F3F8F5', borderRadius: 10, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around', border: '1px solid #D6E0DB' }}>
+      <Box style={{ alignItems: 'center' }}><Text style={{ fontSize: 22, color: '#00653E', fontWeight: 'bold' }}>130 条</Text><Text style={{ fontSize: 13, color: '#4A5A54', marginTop: 2 }}>真实通知池</Text></Box>
+      <Box style={{ alignItems: 'center' }}><Text style={{ fontSize: 22, color: '#00653E', fontWeight: 'bold' }}>13 类</Text><Text style={{ fontSize: 13, color: '#4A5A54', marginTop: 2 }}>来源单位</Text></Box>
+      <Box style={{ alignItems: 'center' }}><Text style={{ fontSize: 22, color: '#00653E', fontWeight: 'bold' }}>36+22</Text><Text style={{ fontSize: 13, color: '#4A5A54', marginTop: 2 }}>构建期真调</Text></Box>
+      <Box style={{ alignItems: 'center' }}><Text style={{ fontSize: 22, color: '#00653E', fontWeight: 'bold' }}>断网可演</Text><Text style={{ fontSize: 13, color: '#4A5A54', marginTop: 2 }}>零外链单文件</Text></Box>
+    </Box>
+    <Box style={{ position: 'absolute', bottom: 30, left: 0, width: 1280, alignItems: 'center' }}>
+      <Text style={{ fontSize: 16, color: '#4A5A54' }}>知时队　·　2026.12</Text>
+    </Box>
+  </Box>
+</Slide>

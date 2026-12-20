@@ -1,0 +1,70 @@
+<Slide style={{ width: 1280, height: 720, background: '#FFFFFF', padding: 0, fontFamily: 'Arial', eaFontFamily: 'Microsoft YaHei' }}>
+  <Box style={{ position: 'relative', width: 1280, height: 720 }}>
+    <Box style={{ position: 'absolute', top: 0, left: 0, width: 1280, height: 56, background: '#00653E' }} />
+    <Box style={{ position: 'absolute', top: 56, left: 60, width: 1160, height: 1, background: '#D6E0DB' }} />
+    <Image src="assets/ahau_logo.png" style={{ position: 'absolute', top: 660, right: 96, width: 34, height: 34, opacity: 0.9 }} />
+
+    <Box style={{ position: 'absolute', top: 70, left: 60, width: 1160, height: 62 }}>
+      <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+        <Box style={{ width: 6, height: 34, background: '#F3AE00', borderRadius: 3 }} />
+        <Text style={{ fontSize: 34, color: '#00653E', fontWeight: 'bold' }}>一条通知，走完这四步才到你手上</Text>
+      </Box>
+      <Text style={{ fontSize: 15, color: '#6B7C76', marginTop: 4 }}>采集 → 理解 → 匹配 → 提醒；两道闸门先挡掉过时的和没用的</Text>
+    </Box>
+
+    <Box style={{ position: 'absolute', top: 158, left: 60, width: 1160, height: 206, flexDirection: 'row', gap: 10, alignItems: 'center' }}>
+      <Box style={{ width: 252, height: 196, padding: 16, background: '#F7FAF8', border: '1px solid #D6E0DB', borderTop: '5px solid #E77844', borderRadius: 10 }}>
+        <Text style={{ fontSize: 20, color: '#00653E', fontWeight: 'bold' }}>1 采集</Text>
+        <Text style={{ fontSize: 15, color: '#4A5A54', lineHeight: 1.5, marginTop: 8 }}>把 20 个公开页面收进来，只抓不用登录的内容</Text>
+        <Box style={{ marginTop: 12, padding: '5px 10px', background: '#E9F3EE', borderRadius: 5, alignSelf: 'flex-start' }}><Text style={{ fontSize: 13, color: '#00653E' }}>20 源 · 11 跑通 / 8 被拦</Text></Box>
+      </Box>
+      <Text style={{ fontSize: 20, color: '#4C9C7A' }}>→</Text>
+      <Box style={{ width: 252, height: 196, padding: 16, background: '#E9F3EE', border: '2px solid #00653E', borderTop: '5px solid #F3AE00', borderRadius: 10 }}>
+        <Text style={{ fontSize: 20, color: '#00653E', fontWeight: 'bold' }}>2 读懂</Text>
+        <Text style={{ fontSize: 15, color: '#1A2420', lineHeight: 1.5, marginTop: 8 }}>把长通知压成一张卡：谁能报、剩几天、怎么办</Text>
+        <Box style={{ marginTop: 12, padding: '5px 10px', background: '#00653E', borderRadius: 5, alignSelf: 'flex-start' }}><Text style={{ fontSize: 13, color: '#FFFFFF' }}>每条结论挂原文锚点</Text></Box>
+      </Box>
+      <Text style={{ fontSize: 20, color: '#4C9C7A' }}>→</Text>
+      <Box style={{ width: 252, height: 196, padding: 16, background: '#E9F3EE', border: '2px solid #00653E', borderTop: '5px solid #F3AE00', borderRadius: 10 }}>
+        <Text style={{ fontSize: 20, color: '#00653E', fontWeight: 'bold' }}>3 对上人</Text>
+        <Text style={{ fontSize: 15, color: '#1A2420', lineHeight: 1.5, marginTop: 8 }}>按学院、学历、关注标签，只留和你有关的</Text>
+        <Box style={{ marginTop: 12, padding: '5px 10px', background: '#00653E', borderRadius: 5, alignSelf: 'flex-start' }}><Text style={{ fontSize: 13, color: '#FFFFFF' }}>28 条与我有关</Text></Box>
+      </Box>
+      <Text style={{ fontSize: 20, color: '#4C9C7A' }}>→</Text>
+      <Box style={{ width: 252, height: 196, padding: 16, background: '#F7FAF8', border: '1px solid #D6E0DB', borderTop: '5px solid #E77844', borderRadius: 10 }}>
+        <Text style={{ fontSize: 20, color: '#00653E', fontWeight: 'bold' }}>4 提醒</Text>
+        <Text style={{ fontSize: 15, color: '#4A5A54', lineHeight: 1.5, marginTop: 8 }}>只在今天 / 三天内打扰你，其余安静进流</Text>
+        <Box style={{ marginTop: 12, padding: '5px 10px', background: '#E9F3EE', borderRadius: 5, alignSelf: 'flex-start' }}><Text style={{ fontSize: 13, color: '#3E7A5E' }}>0 条打扰</Text></Box>
+      </Box>
+    </Box>
+
+    <Box style={{ position: 'absolute', top: 384, left: 60, width: 1160, height: 162, flexDirection: 'row', gap: 20 }}>
+      <Box style={{ width: 560, padding: 16, background: '#F3F8F5', borderRadius: 10 }}>
+        <Text style={{ fontSize: 19, color: '#00653E', fontWeight: 'bold' }}>闸门一 · 先扔掉过时的</Text>
+        <Text style={{ fontSize: 15, color: '#4A5A54', lineHeight: 1.5, marginTop: 8 }}>发布日早于 2025-01-01 的通知直接丢弃——旧闻不冒充新闻。</Text>
+        <Text style={{ fontSize: 14, color: '#4C9C7A', lineHeight: 1.5, marginTop: 6 }}>累计清走 264 条陈年通知；被 WAF 拦的 8 个源如实记录，不绕过。</Text>
+      </Box>
+      <Box style={{ width: 560, padding: 16, background: '#F3F8F5', borderRadius: 10 }}>
+        <Text style={{ fontSize: 19, color: '#00653E', fontWeight: 'bold' }}>闸门二 · 再扔掉没用的</Text>
+        <Text style={{ fontSize: 15, color: '#4A5A54', lineHeight: 1.5, marginTop: 8 }}>会议、巡察、经费公示这类「非学生事项」进池前先拦掉。</Text>
+        <Text style={{ fontSize: 14, color: '#4C9C7A', lineHeight: 1.5, marginTop: 6 }}>留存 143 条真实通知（140 采集 + 3 手录）；6 条演示样例明确标注。</Text>
+      </Box>
+    </Box>
+
+    <Box style={{ position: 'absolute', top: 560, left: 60, width: 1160, height: 44, justifyContent: 'center' }}>
+      <Text style={{ fontSize: 19, color: '#00653E', fontWeight: 'bold', textAlign: 'center' }}>读懂和匹配的判断是提前离线算好的，现场不调用任何模型——断网也能完整演示</Text>
+    </Box>
+
+    <Box style={{ position: 'absolute', top: 610, left: 60, width: 1160, flexDirection: 'row', justifyContent: 'center', gap: 30 }}>
+      <Text style={{ fontSize: 13, color: '#6B7C76' }}>41 条理解产物（引文 36 条逐字定位）</Text>
+      <Text style={{ fontSize: 13, color: '#6B7C76' }}>推荐 22/22 真调</Text>
+      <Text style={{ fontSize: 13, color: '#6B7C76' }}>0 失败</Text>
+      <Text style={{ fontSize: 13, color: '#6B7C76' }}>结果存成快照，页面如实标注非实时</Text>
+    </Box>
+
+    <Box style={{ position: 'absolute', top: 670, left: 60, width: 1160, flexDirection: 'row', justifyContent: 'space-between' }}>
+      <Text style={{ fontSize: 14, color: '#6B7C76' }}>知时 · 安农校园信息雷达</Text>
+      <Text style={{ fontSize: 14, color: '#00653E' }}>04</Text>
+    </Box>
+  </Box>
+</Slide>

@@ -7000,6 +7000,37 @@ window.ZS_AI = {
     return { collected: notices.length, realCnt: realCnt, understood: understood, tagCnt: tagCnt, matched: matched };
   }
 
+  /* 知时指数：把"这一屏有多少急事"压成一个 0-100 的数。
+   * 与 miniprogram/utils/store.js 的 urgencyIndex() **同一算式、同一档位**
+   * （文案按各自界面习惯：网页版短标签「要抓紧/有几件要留意/比较从容」，
+   *   小程序长句「今天事不少，建议先看/…」，档位阈值同为 70/40）。
+   *   只统计 cd >= 0 的条目 —— 已过期、长期有效的不构成紧迫度。
+   *   加权求和后 log 型压缩到 0-100（条数多也不顶格）。
+   * 早期网页版写成 `Math.min(100, hi*14 + items.length*3)`，两个毛病：
+   *   ① 条数权重（*3）压过紧迫度，31 条无急事的关注面就 93 分；
+   *   ② 把已过期条目也算了进去 → 同一屏出现「指数 93 / 要抓紧」与
+   *      「今天没有临近截止的事」并存的自我矛盾（2026-12-18 修）。
+   * level 用网页版 CSS 类名（lv-high / lv-mid / ''）。 */
+  function urgencyIndex(items) {
+    var now = 0, d3 = 0, week = 0;
+    var nNow = 0, nD3 = 0, nWeek = 0;
+    (items || []).forEach(function (n) {
+      var cd = (typeof n._cd === 'number') ? n._cd : n.countdown;
+      if (typeof cd !== 'number' || cd < 0) return;
+      if (cd === 0) { now += 2; nNow++; }
+      else if (cd <= 3) { d3 += 1.5; nD3++; }
+      else if (cd <= 7) { week += 0.8; nWeek++; }
+    });
+    var raw = now * 10 + d3 * 7 + week * 3;
+    var score = Math.round(100 * (1 - Math.exp(-raw / 60)));
+    return {
+      score: score,
+      level: score >= 70 ? 'lv-high' : (score >= 40 ? 'lv-mid' : ''),
+      label: score >= 70 ? '要抓紧' : (score >= 40 ? '有几件要留意' : '比较从容'),
+      now: nNow, d3: nD3, week: nWeek, total: (items || []).length
+    };
+  }
+
   /* ============================================================
    * 六、主动推送引擎（与 miniprogram/utils/push.js 同源）
    * ============================================================
@@ -7278,6 +7309,37 @@ window.ZS_AI = {
    * 构建通知列表。notices 是候选池（调用方已按档案筛过，或传全池由本函数筛）。
    * opts: { limit, profile, seenIds, filter:true }
    */
+  /* 推送候选池：与我有关（标签 OR 关键词）+ 过身份（含学院）− 非学生事项 − 同 URL 重复。
+   * 抽成独立函数，让「我的」页的「按当前身份将收到 N 条」与推送流用**同一口径**计数
+   * （2026-12-18 v5.4.7：此前我的页自己 filter 一遍 isRelevant，没做 URL 去重也没剔非学生，
+   *  于是我的页写 31 / 推送流 21，同一份档案两个数互相打脸）。 */
+  function pushPool(notices, profile, opts) {
+    opts = opts || {};
+    var pool = (notices || []).filter(function (n) {
+      if (opts.filter === false) return true;
+      /* 非学生事项（纪委会议/巡察/值班表/经费公示/学校新闻…）不进通知列表 */
+      if (String(n.audience || '').indexOf('非学生事项') >= 0) return false;
+      /* 与我有关 = 命中订阅标签 OR 命中自定义关键词；两条口径与小程序 store.isRelevant 同源 */
+      var byTag = ((profile || {}).interests || []).indexOf(n.event) >= 0;
+      var byKw = hitKeyword(n, profile || {});
+      if (!byTag && !byKw) return false;
+      return passesIdentity(n, profile || {});
+    });
+
+    /* 同一篇通知（同 URL）只留一条：采集池与手录可能各收一次同一个页面，
+     * 不去重会在推送流里出现两张一模一样的卡片。按源数组顺序取第一条
+     * （与分数无关，稳定），无 url 的条目（演示样例等）不参与去重。
+     * 与小程序 miniprogram/utils/push.js 同源（2026-12-18 v5.4.6）。 */
+    var _seenUrl = {};
+    return pool.filter(function (n) {
+      var u = String(n.url || '').trim();
+      if (!u) return true;
+      if (_seenUrl[u]) return false;
+      _seenUrl[u] = 1;
+      return true;
+    });
+  }
+
   function buildPush(notices, opts) {
     opts = opts || {};
     var profile = opts.profile || {};
@@ -7286,16 +7348,7 @@ window.ZS_AI = {
     (opts.seenIds || []).forEach(function (id) { seen[id] = 1; });
     var fbm = opts.feedback || null;   /* { readTags:{标签:true}, staleIds:{id:true} } 可选 */
 
-    var pool = (notices || []).filter(function (n) {
-      if (opts.filter === false) return true;
-      /* 非学生事项（纪委会议/巡察/值班表/经费公示/学校新闻…）不进通知列表 */
-      if (String(n.audience || '').indexOf('非学生事项') >= 0) return false;
-      /* 与我有关 = 命中订阅标签 OR 命中自定义关键词；两条口径与小程序 store.isRelevant 同源 */
-      var byTag = (profile.interests || []).indexOf(n.event) >= 0;
-      var byKw = hitKeyword(n, profile);
-      if (!byTag && !byKw) return false;
-      return passesIdentity(n, profile);
-    });
+    var pool = pushPool(notices, profile, { filter: opts.filter });
 
     var cards = pool.map(function (n) {
       var lv = levelOfCd(n.countdown);
@@ -7312,6 +7365,13 @@ window.ZS_AI = {
       o.pushLevel = lv;
       o.pushLevelLabel = meta.label;
       o.pushLevelIcon = meta.icon;
+      /* 徽标要跟倒计时说同一句话：过期条目 pushLevel 也是 far（归档档，不打扰），
+       * 但徽标再写「长期有效」就和卡片右下角的「已过期」自相矛盾
+       * （2026-12-18 修，与小程序 push.js 同源）。pushLevel 不动 —— 分档/分箱全部依赖它。 */
+      if (typeof n.countdown === 'number' && n.countdown < 0) {
+        o.pushLevelLabel = '已过期';
+        o.pushLevelIcon = '⚫';
+      }
       o.pushScore = scoreFromReasons(reasons);
       o.pushRaw = rawScore;   /* 未夹零原始分：同分细分用（过期条目都夹 0 后靠它排序） */
       o.pushReasons = reasons;
@@ -7976,6 +8036,7 @@ window.ZS_AI = {
     matchByTag: matchByTag,
     tagCounts: tagCounts,
     getStats: getStats,
+    urgencyIndex: urgencyIndex,
     noticeCollege: noticeCollege,
     matchCollege: matchCollege,
     matchAudience: matchAudience,
@@ -7994,6 +8055,7 @@ window.ZS_AI = {
     pushScoreFromReasons: scoreFromReasons,
     pushPublishAge: publishAge,
     buildPush: buildPush,
+    pushPool: pushPool,
     pushBuckets: pushBuckets,
     /* 自定义关键词订阅（与 miniprogram/utils/subscribe.js 同源） */
     normKeyword: normKeyword,
@@ -8126,49 +8188,19 @@ function levelLabel(n){
   if(cd === 0) return '今天';
   return 'D-'+cd;
 }
-/* 身份匹配与 miniprogram/utils/identity.js 完全同源 ——
-   注意：这里不"逐关键词命中就判死"。原文写「本科生、研究生」是并列接收范围，
-   两类都该收到；早期实现把它错判成"只给研究生"，把本科生漏了。 */
-function matchAudience(aud, p){
-  var a = String(aud||''); if(!a) return true;
-  p = p || {};
-
-  var isBen  = /本科/.test(a);
-  var isGrad = /研究生|硕士|博士/.test(a);
-  var isStaffOnly = /教职工|教师|在职/.test(a) && !isBen && !isGrad;
-  var myType = String(p.identityType||'');
-  var mineGrad = /研究生|硕士|博士/.test(myType);
-
-  if(isStaffOnly){
-    if(myType !== '教职工') return false;
-  } else if(isBen && isGrad){
-    /* 并列 = 全校学生都收，谁都不排除 */
-    if(myType === '教职工') return false;
-  } else if(isGrad && !isBen){
-    if(!mineGrad) return false;
-  } else if(isBen && !isGrad){
-    if(mineGrad || myType === '教职工') return false;
-  }
-
-  var GK = [['2025级','2025级 · 大一'],['2026级','2026级 · 大一'],
-    ['2024级','2024级 · 大二'],['2023级','2023级 · 大三'],['2022级','2022级 · 大四']];
-  var hits = GK.filter(function(g){ return a.indexOf(g[0])>=0; });
-  var myGrade = String(p.grade||'');
-  if(hits.length){
-    var ok = hits.some(function(g){ return myGrade.indexOf(g[0])>=0 || myGrade===g[1]; });
-    if(!ok) return false;
-  } else if(/大一/.test(a) && /新生/.test(a)){
-    if(/\d{4}级/.test(myGrade) && myGrade.indexOf('大一')<0) return false;
-  } else if(/毕业生|大四/.test(a) && !/就业|招聘/.test(a)){
-    if(/\d{4}级/.test(myGrade) && myGrade.indexOf('大四')<0 && myGrade.indexOf('研')<0) return false;
-  }
-
-  return true;
-}
-function passesIdentity(n, p){
-  var aud = (n.audience && n.audience!=='原文未明确说明') ? n.audience : (n.title||'');
-  return matchAudience(aud, p);
-}
+/* 身份匹配：**唯一实现在 web/zhishi-core.js**（与 miniprogram/utils/identity.js 同源），
+ * 这里只做转发，不再各存一份副本。
+ *
+ * 为什么必须转发（2026-12-18 v5.4.7 修）：外壳里曾抄了一份本地副本，而副本漏了两件事 ——
+ *   ① 没调 matchCollege（学院过滤）：机械与车辆工程学院的考试安排、非学生事项（行政/新闻）
+ *      都会被算进"和我有关" → 我的页写「按当前身份将收到 31 条」，推送流只给 21 条，
+ *      同一份档案两个数互相打脸；
+ *   ② 没做「本科教学 / 本科毕业论文」这类组合词剔除（core 版在 2026-11 修过，
+ *      不剔除会把这类通知对研究生误排除）。
+ * 教训：同源守卫（check_parity.py）只查了"两端都有 matchCollege"，没查"第三份副本" ——
+ * 少一份副本，就少一个漂移点。 */
+function matchAudience(aud, p){ return CORE.matchAudience(aud, p); }
+function passesIdentity(n, p){ return CORE.passesIdentity(n, p); }
 
 /* ---------- 状态 ---------- */
 var STATE = { tab:'radar', detailId:null, sub:'main', theme: LS.get('theme','light'), digestWindow:3 };
@@ -8414,31 +8446,38 @@ function pushCard(n){
  * ================================================================ */
 function viewTimeline(){
   var interests = PROFILE.interests || [];
-  var items = NOTICES.filter(function(n){ return isRelevant(n, PROFILE); });
+  /* 与推送流同一候选池（含同 URL 去重）：日程/汇总早期用裸 isRelevant，
+   * 于是 36671 那对重复通知在这两页各出现两次（2026-12-18 v5.4.7 修）。 */
+  var items = CORE.pushPool(NOTICES, PROFILE);
   var bins = [
     {k:'now', label:'今天截止', test:function(cd){return cd===0;}},
     {k:'soon', label:'三天内', test:function(cd){return cd>0&&cd<=3;}},
     {k:'week', label:'一周内', test:function(cd){return cd>3&&cd<=7;}},
     {k:'month', label:'本月内', test:function(cd){return cd>7&&cd<=30;}},
-    {k:'far', label:'更远 / 长期有效', test:function(cd){return cd===null||cd>30;}}
+    {k:'far', label:'更远 / 长期有效', test:function(cd){return cd===null||cd>30;}},
+    /* 已过期必须单独成桶：早期 5 个桶都不含 cd<0，
+     * 于是抬头写「31 条通知」而下面只列 19 条，剩下的 12 条凭空消失。
+     * 归档但不隐藏（与推送档一致：过期只是不打扰，不是查不到）。 */
+    {k:'exp', label:'已过期（归档）', test:function(cd){return typeof cd==='number' && cd<0;}}
   ];
   var h = '';
   var idx = CORE.getStats(NOTICES, interests);
   h += '<div class="sec">知时指数 <span class="secsub">· 越靠前越急</span></div>';
   var hi = items.filter(function(n){return levelOf(n)==='hi';}).length;
-  var score = Math.min(100, hi*14 + items.length*3);
-  var lvl = score>=70?'lv-high':(score>=40?'lv-mid':'');
+  var idxo = CORE.urgencyIndex(items);
+  var score = idxo.score, lvl = idxo.level;
   h += '<div class="sumcard '+lvl+'"><div class="sumlb">当前关注范围内</div>'
     + '<div class="sumtx">'+items.length+' 条通知，其中 '+hi+' 条 3 天内要办。</div>'
     + '<div class="sumidx"><span class="sin">知时指数</span><span class="siv">'+score+'</span>'
-    + '<span class="sil">'+(score>=70?'要抓紧':(score>=40?'有几件要留意':'比较从容'))+'</span></div></div>';
+    + '<span class="sil">'+idxo.label+'</span></div></div>';
 
   bins.forEach(function(b){
     var list = items.filter(function(n){ return b.test(n._cd); })
       .sort(function(a,b2){ var ca=a._cd===null?9999:a._cd, cb=b2._cd===null?9999:b2._cd; return ca-cb; });
     if(!list.length) return;
     h += '<div class="bin"><div class="binh '+(b.k==='now'?'now':'')+'">'
-      + '<span class="bdot"></span>'+b.label+'<span class="bcnt">'+list.length+' 条</span></div>';
+      + '<span class="bdot"></span>'+b.label+'<span class="bcnt">'+list.length+' 条</span>'
+      + (b.k==='exp' ? '<span class="secsub" style="margin-left:6px">只供回看，不再打扰</span>' : '')+'</div>';
     list.forEach(function(n){
       h += '<div class="icard '+(levelOf(n)==='hi'?'hi':'')+'" onclick="APP.openDetail(\''+n.id+'\')">'
         + '<div class="ii"><div class="it">'+esc(n.title)+'</div>'
@@ -8457,12 +8496,17 @@ function viewTimeline(){
  * ================================================================ */
 function viewDigest(){
   var interests = PROFILE.interests || [];
-  var items = NOTICES.filter(function(n){ return isRelevant(n, PROFILE); });
+  /* 与推送流同一候选池（含同 URL 去重）：日程/汇总早期用裸 isRelevant，
+   * 于是 36671 那对重复通知在这两页各出现两次（2026-12-18 v5.4.7 修）。 */
+  var items = CORE.pushPool(NOTICES, PROFILE);
   var win = STATE.digestWindow || 3;
   var outer = win===3 ? 7 : (win===7 ? 30 : 60);
   var mustLabel = win===3 ? '三天内要办' : (win===7 ? '七天内要办' : '三十天内要办');
   var watchLabel = win===3 ? '本周留意' : (win===7 ? '后续留意' : '更远留意');
-  var must = items.filter(function(n){ return n._cd!==null && n._cd<=win; })
+  /* 下界必须 ≥ 0：已过期（_cd < 0）不是"三天内要办"。早期写成 `_cd <= win`
+   * 没有下界 → 全部过期条目被算成"今天起 N 条在 3 天内截止"，同一屏卡片
+   * 又标着"已过期"，自己打自己（2026-12-18 修，与小程序 store.feedSections 同源）。 */
+  var must = items.filter(function(n){ return n._cd!==null && n._cd>=0 && n._cd<=win; })
     .sort(function(a,b){return a._cd-b._cd;});
   var watch = items.filter(function(n){ return n._cd!==null && n._cd>win && n._cd<=outer; })
     .sort(function(a,b){return a._cd-b._cd;});
@@ -8489,13 +8533,13 @@ function viewDigest(){
   if(watch.length) sents.push('另有 '+watch.length+' 条在 '+outer+' 天内到期');
   sents.push('你关注的 '+interests.length+' 类共命中 '+items.length+' 条');
   var hi = items.filter(function(n){return levelOf(n)==='hi';}).length;
-  var score = Math.min(100, hi*14 + items.length*3);
-  var lvl = score>=70?'lv-high':(score>=40?'lv-mid':'');
+  var idxo = CORE.urgencyIndex(items);
+  var score = idxo.score, lvl = idxo.level;
 
   h += '<div class="sumcard '+lvl+'"><div class="sumlb">一句话总结</div>';
   sents.forEach(function(s){ h += '<div class="sumtx">'+esc(s)+'。</div>'; });
   h += '<div class="sumidx"><span class="sin">知时指数</span><span class="siv">'+score+'</span>'
-    + '<span class="sil">'+(score>=70?'要抓紧':(score>=40?'有几件要留意':'比较从容'))+'</span></div></div>';
+    + '<span class="sil">'+idxo.label+'</span></div></div>';
 
   if(must.length){
     h += '<div class="sec red">⏰ '+mustLabel+' · '+must.length+' 件</div>';
@@ -8717,10 +8761,11 @@ function viewMine(){
   if(STATE.sub === 'push') return viewPushSettings();
 
   var interests = PROFILE.interests || [];
-  var reach = NOTICES.filter(function(n){ return isRelevant(n, PROFILE); }).length;
-  var reachUrgent = NOTICES.filter(function(n){
-    return isRelevant(n, PROFILE) && levelOf(n)==='hi';
-  }).length;
+  /* 与推送流同一口径：CORE.pushPool（标签/关键词 + 身份含学院 − 非学生事项 − 同 URL 重复）。
+   * 早期这里是裸 filter(isRelevant)，没去重、没剔非学生 → 我的页 31 / 推送流 21 打架。 */
+  var reachPool = CORE.pushPool(NOTICES, PROFILE);
+  var reach = reachPool.length;
+  var reachUrgent = reachPool.filter(function(n){ return levelOf(n)==='hi'; }).length;
   var total = NOTICES.length, realCnt = NOTICES.filter(function(n){return n.real;}).length;
   var P = buildPushCards();
 
@@ -8789,15 +8834,19 @@ function viewMine(){
     sugs.forEach(function(w){ h += '<span class="kwsug-w" onclick="APP.tapSuggest(\''+esc(w)+'\')">+ '+esc(w)+'</span>'; });
     h += '</div>';
   }
-  var kwReach = 0, kwUrgent = 0;
+  /* 关键词命中数要**去重**：一条通知同时命中「正大杯」和「挑战杯」只算 1 条，
+   * 早期逐关键词累加会把同一条数两次，让"可命中 N 条"虚高。 */
+  var kwHit = {}, kwUrgentHit = {};
   kws.forEach(function(kw){
     var keys = CORE.normKeyword(kw); if(!keys) return;
     NOTICES.forEach(function(n){
       if(CORE.noticeHaystack(n).indexOf(keys)>=0 && passesIdentity(n, PROFILE)){
-        kwReach++; if(levelOf(n)==='hi') kwUrgent++;
+        kwHit[n.id] = 1;
+        if(levelOf(n)==='hi') kwUrgentHit[n.id] = 1;
       }
     });
   });
+  var kwReach = Object.keys(kwHit).length, kwUrgent = Object.keys(kwUrgentHit).length;
   h += '<div class="hint">' + (kws.length
       ? '已订 '+kws.length+' / '+CORE.MAX_KEYWORDS+' 个关键词 · 按当前身份可命中 <span class="reach">'+kwReach+'</span> 条通知'
         + (kwUrgent?'<span class="reachw">（含 '+kwUrgent+' 条紧急）</span>':'')
@@ -9719,7 +9768,7 @@ window.APP = {
   copyDigest:function(){
     var interests=PROFILE.interests||[];
     var items=NOTICES.filter(function(n){ return isRelevant(n, PROFILE); });
-    var must=items.filter(function(n){return n._cd!==null && n._cd<=3;});
+    var must=items.filter(function(n){return n._cd!==null && n._cd>=0 && n._cd<=3;});
     var s='【知时 · 今日汇总】'+summary()+'\n';
     if(must.length) s+='三天内要办 '+must.length+' 件：\n';
     must.forEach(function(n){ s+='· '+n.title+'（'+levelLabel(n)+'，截止 '+n.deadline+'）\n'; });
@@ -9856,7 +9905,7 @@ ${l.stack}`)}else c=o?.stack??"";let f=this.url.toString().length;return o?.name
  * ============================================================================
  *
  * 这是「真正的后端」的浏览器侧入口：通过 WorkBuddy 云服务的免密钥大模型
- * 做实时 AI 推荐，并把画像 / 运行留痕写入云数据库。与 web/zhishi-agent.js
+ * 做实时 AI 推荐，并把运行留痕写入云数据库（画像只存浏览器本地、不上云）。与 web/zhishi-agent.js
  * 的 recommend() 契约同构，页面渲染逻辑一行都不用改。
  *
  * 【为什么单文件 HTML 用全局版 SDK】
@@ -10096,25 +10145,10 @@ ${l.stack}`)}else c=o?.stack??"";let f=this.url.toString().length;return o?.name
     });
   }
 
-  /** 画像上云（尽力而为）。失败返回 {ok:false,reason} 不抛错。 */
-  function saveProfile(profile) {
-    if (!available()) return Promise.resolve({ ok: false, reason: '云端未就绪' });
-    return cloud.database.from('zs_profile').upsert({
-      client_id: clientId(),
-      profile: profile || {},
-      updated_at: new Date().toISOString()
-    }, { onConflict: 'client_id' }).then(function (r) {
-      return (r && r.error) ? { ok: false, reason: r.error.message } : { ok: true };
-    }).catch(function (e) { return { ok: false, reason: (e && e.message) || '写入失败' }; });
-  }
-
-  function loadProfile() {
-    if (!available()) return Promise.resolve(null);
-    return cloud.database.from('zs_profile').select('profile')
-      .eq('client_id', clientId()).maybeSingle().then(function (r) {
-        return (r && r.data && r.data.profile) || null;
-      }).catch(function () { return null; });
-  }
+  /* 画像存取方法已移除（2026-12-18 安全收口）：
+   * 原 saveProfile / loadProfile 读写 zs_profile 表，该表已撤销匿名/登录用户的
+   * 全部权限并清空，画像只存浏览器 localStorage、不上云。这里不再导出任何画像读写入口，
+   * 避免死代码被误调用。 */
 
   /** 运行留痕上云：证明推荐确实走了实时模型。 */
   function trace(okCount, tried, elapsedMs) {
@@ -10126,6 +10160,112 @@ ${l.stack}`)}else c=o?.stack??"";let f=this.url.toString().length;return o?.name
     }).then(function (r) {
       return (r && r.error) ? { ok: false, reason: r.error.message } : { ok: true };
     }).catch(function (e) { return { ok: false, reason: (e && e.message) || '留痕失败' }; });
+  }
+
+  /* ================================================================
+   * 管理员定向推送（2026-12-18 新增）
+   * ----------------------------------------------------------------
+   * 数据流：管理后台 --(rpc zs_admin_push_publish,口令在服务端校验)-->
+   *   zs_admin_push 表 --(所有在线用户公开可读)--> 页面按 audience
+   *   本地匹配 + 过期过滤 --> 卡片展示；已读回执写 zs_push_read。
+   *
+   * audience 是页面画像字段的条件组合，仅三种原子条件（与 PROFILE 同源）：
+   *   all                        全部用户
+   *   identityType=本科生          身份类型
+   *   grade=2025级 · 大一          年级
+   *   college=资源与环境学院       学院
+   * 多条件 AND 用 & 连接，如 identityType=本科生&grade=2025级 · 大一
+   *
+   * 安全边界：发布必须持有 zs_admin_token（口令不进前端代码、不进仓库，
+   * 只由管理员在后台输入、经 SECURITY DEFINER 函数在服务端比对）；
+   * 已读回执只有匿名 client_id，无任何个人身份数据。
+   * ================================================================ */
+  function matchAudienceCond(cond, profile) {
+    var s = String(cond || '').trim();
+    if (!s || s === 'all') return true;
+    var parts = s.split('&');
+    for (var i = 0; i < parts.length; i++) {
+      var kv = parts[i].split('=');
+      if (kv.length !== 2) continue;          // 容错：非法片段不拦
+      var key = kv[0].trim(), val = kv[1].trim();
+      if (!key || !val) continue;
+      var pv = profile ? profile[key] : '';
+      if (String(pv || '') !== val) return false; // 值不等 → 不匹配
+    }
+    return true;
+  }
+
+  /** 拉取对当前用户可见的管理员推送（匹配 audience + 未过期 + 未读过滤由调用方做）。
+   *  返回 {ok, items[]}，失败不抛错。 */
+  function fetchAdminPush(profile) {
+    if (!available()) return Promise.resolve({ ok: false, reason: '云端未就绪', items: [] });
+    var p = profile || (global.ZS_DATA && global.ZS_DATA.PROFILE) || null;
+    return cloud.database.from('zs_admin_push')
+      .select('id, title, body, link, link_label, level, audience, created_at, expires_at')
+      .order('created_at', { ascending: false })
+      .limit(50)
+      .then(function (r) {
+        if (r && r.error) return { ok: false, reason: r.error.message, items: [] };
+        var rows = (r && r.data) || [];
+        var now = Date.now();
+        var items = rows.filter(function (row) {
+          if (row.expires_at && new Date(row.expires_at).getTime() < now) return false;
+          return matchAudienceCond(row.audience, p);
+        });
+        return { ok: true, items: items };
+      })
+      .catch(function (e) {
+        return { ok: false, reason: (e && e.message) || '拉取失败', items: [] };
+      });
+  }
+
+  /** 标记一条管理员推送为已读（尽力而为）。已读集合同步缓存到 localStorage，
+   *  供离线渲染用；表上 (message_id, client_id) 唯一约束保证幂等。 */
+  function markAdminRead(messageId) {
+    var key = 'zs_admin_push_read';
+    var read = [];
+    try { read = JSON.parse(global.localStorage.getItem(key) || '[]'); } catch (e) {}
+    if (read.indexOf(messageId) < 0) read.push(messageId);
+    try { global.localStorage.setItem(key, JSON.stringify(read.slice(-200))); } catch (e) {}
+    if (!available()) return Promise.resolve({ ok: false });
+    return cloud.database.from('zs_push_read')
+      .upsert({ message_id: messageId, client_id: clientId() },
+              { onConflict: 'message_id,client_id' })
+      .then(function (r) {
+        return (r && r.error) ? { ok: false, reason: r.error.message } : { ok: true };
+      })
+      .catch(function (e) { return { ok: false, reason: (e && e.message) || '写回执失败' }; });
+  }
+
+  /** 读本地已读集合（页面渲染用，避免每帧都打云端）。 */
+  function localAdminRead() {
+    try { return JSON.parse(global.localStorage.getItem('zs_admin_push_read') || '[]'); } catch (e) { return []; }
+  }
+
+  /** 管理后台专用：发布一条定向推送。口令由管理员在后台页面输入，
+   *  只随这条 RPC 请求发往服务端比对，前端不保存、不写库。 */
+  function adminPushPublish(input) {
+    return ensure().then(function (ok) {
+      if (!ok) return Promise.reject(mkErr('CLOUD_UNAVAILABLE', initErr || '云端不可用'));
+      var q = input || {};
+      if (!q.token) return Promise.reject(mkErr('TOKEN_REQUIRED', '缺少管理员口令'));
+      if (!q.title) return Promise.reject(mkErr('TITLE_REQUIRED', '缺少标题'));
+      return cloud.database.rpc('zs_admin_push_publish', {
+        p_token: q.token,
+        p_title: q.title,
+        p_body: q.body || null,
+        p_link: q.link || null,
+        p_link_label: q.link_label || null,
+        p_level: q.level || 'info',
+        p_audience: q.audience || 'all',
+        p_expires_at: q.expires_at || null
+      }).then(function (r) {
+        if (r && r.error) return Promise.reject(mkErr('PUBLISH_FAILED', r.error.message));
+        var d = (r && r.data);
+        var id = (d && d[0] && (typeof d[0] === 'object' ? d[0].zs_admin_push_publish : d[0]));
+        return { ok: true, id: id, message: '发布成功' };
+      });
+    });
   }
 
   function status() {
@@ -10146,10 +10286,12 @@ ${l.stack}`)}else c=o?.stack??"";let f=this.url.toString().length;return o?.name
     available: available,
     status: status,
     recommend: recommend,
-    saveProfile: saveProfile,
-    loadProfile: loadProfile,
     trace: trace,
     clientId: clientId,
+    fetchAdminPush: fetchAdminPush,
+    markAdminRead: markAdminRead,
+    localAdminRead: localAdminRead,
+    adminPushPublish: adminPushPublish,
     _config: CFG
   };
 })(window);
@@ -10163,6 +10305,8 @@ ${l.stack}`)}else c=o?.stack??"";let f=this.url.toString().length;return o?.name
       if(s && s.ok){
         /* 云就绪后：刷新页面 AI 推荐区块；同时直调一次确保在线版打开必有真调留痕 */
         if(window.APP && typeof APP.refreshRecommend==="function") APP.refreshRecommend();
+        /* 管理员定向通知：云就绪即拉一次（loadAdminPush 内部自带 ZS_CLOUD 判空） */
+        if(typeof loadAdminPush==="function") loadAdminPush();
         ZS_CLOUD.recommend({limit:3}).catch(function(){});
         /* 在线自检模式 ?selftest=1：把真调结果直接显示出来，供评审现场核验真后端 */
         if(/selftest=1/.test(location.search)){

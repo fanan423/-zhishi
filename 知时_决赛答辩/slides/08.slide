@@ -1,0 +1,48 @@
+<Slide style={{ width: 1280, height: 720, background: '#FFFFFF', padding: 0, fontFamily: 'Arial', eaFontFamily: 'Microsoft YaHei' }}>
+  <Box style={{ position: 'relative', width: 1280, height: 720 }}>
+    <Box style={{ position: 'absolute', top: 0, left: 0, width: 1280, height: 56, background: '#00653E' }} />
+    <Box style={{ position: 'absolute', top: 56, left: 60, width: 1160, height: 1, background: '#D6E0DB' }} />
+    <Box style={{ position: 'absolute', bottom: 0, left: 0, width: 1280, height: 6, background: '#00653E' }} />
+    <Box style={{ position: 'absolute', top: 60, right: 20, width: 260, height: 260, borderRadius: 130, border: '3px solid #F3AE00', opacity: 0.12 }} />
+    <Image src="assets/ahau_logo.png" style={{ position: 'absolute', top: 660, right: 96, width: 34, height: 34, opacity: 0.9 }} />
+
+    <Box style={{ position: 'absolute', top: 70, left: 60, width: 1160, height: 62 }}>
+      <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+        <Box style={{ width: 6, height: 34, background: '#F3AE00', borderRadius: 3 }} />
+        <Text style={{ fontSize: 34, color: '#00653E', fontWeight: 'bold' }}>合规边界：我主动划红线</Text>
+      </Box>
+      <Text style={{ fontSize: 15, color: '#6B7C76', marginTop: 4 }}>不登录、不代登录、不碰后台，只处理公开可见的信息；做不到的地方如实标注，不硬闯</Text>
+    </Box>
+
+    <Box style={{ position: 'absolute', top: 148, left: 60, width: 540, height: 342, padding: 24, background: '#F7FAF8', border: '1px solid #D6E0DB', borderLeft: '6px solid #E77844', borderRadius: 10 }}>
+      <Text style={{ fontSize: 21, color: '#1A2420', fontWeight: 'bold', marginBottom: 18 }}>数据源边界 · 逐一验证</Text>
+      <Box style={{ gap: 13 }}>
+        <Box style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}><Text style={{ fontSize: 18, color: '#00653E', fontWeight: 'bold' }}>OK</Text><Text style={{ fontSize: 17, color: '#4A5A54' }}>教务处 / 学院 / 学工 / 图书馆官网　已跑通</Text></Box>
+        <Box style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}><Text style={{ fontSize: 18, color: '#00653E', fontWeight: 'bold' }}>·</Text><Text style={{ fontSize: 17, color: '#4A5A54' }}>公众号　半自动</Text></Box>
+        <Box style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}><Text style={{ fontSize: 18, color: '#00653E', fontWeight: 'bold' }}>·</Text><Text style={{ fontSize: 17, color: '#4A5A54' }}>QQ 群　需授权</Text></Box>
+        <Box style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}><Text style={{ fontSize: 18, color: '#00653E', fontWeight: 'bold' }}>·</Text><Text style={{ fontSize: 17, color: '#4A5A54' }}>数智安农公开面　待评估</Text></Box>
+        <Box style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}><Text style={{ fontSize: 18, color: '#B8491F', fontWeight: 'bold' }}>NO</Text><Text style={{ fontSize: 17, color: '#1A2420', fontWeight: 'bold' }}>教务系统后台　明确不做</Text></Box>
+      </Box>
+      <Text style={{ fontSize: 16, color: '#4A5A54', lineHeight: 1.5, marginTop: 22 }}>不采课表、成绩、一卡通等私域数据；8 个被 WAF 拦截的源如实记进源健康表。</Text>
+    </Box>
+
+    <Box style={{ position: 'absolute', top: 148, left: 624, width: 596, height: 342, padding: 30, background: '#00653E', borderRadius: 10, justifyContent: 'center' }}>
+      <Text style={{ fontSize: 30, color: '#FFFFFF', fontWeight: 'bold', lineHeight: 1.5 }}>把别人看得见的信息，</Text>
+      <Text style={{ fontSize: 30, color: '#FFFFFF', fontWeight: 'bold', lineHeight: 1.5 }}>整理好，送到该看的人手上。</Text>
+      <Box style={{ width: 100, height: 2, background: '#F3AE00', marginTop: 24, marginBottom: 24 }} />
+      <Text style={{ fontSize: 20, color: '#E9F3EE', lineHeight: 1.6 }}>好雨知时节，当春乃发生。</Text>
+      <Text style={{ fontSize: 16, color: '#BFD9CC', marginTop: 14 }}>从 20 个源到 130 条通知，从 3 句人话到主动提醒</Text>
+    </Box>
+
+    <Box style={{ position: 'absolute', top: 512, left: 60, width: 1160, height: 128, justifyContent: 'center', alignItems: 'center' }}>
+      <Box style={{ width: 80, height: 3, background: '#F3AE00', marginBottom: 14 }} />
+      <Text style={{ fontSize: 24, color: '#00653E', fontWeight: 'bold', textAlign: 'center' }}>知时不是要绕过学校平台，是想成为它的一部分</Text>
+      <Text style={{ fontSize: 16, color: '#6B7C76', textAlign: 'center', marginTop: 10 }}>微信小程序 · 单文件网页（断网可演）· 在线真后端　|　个人独立完成　|　感谢各位评委，请批评指正</Text>
+    </Box>
+
+    <Box style={{ position: 'absolute', top: 670, left: 60, width: 1160, flexDirection: 'row', justifyContent: 'space-between' }}>
+      <Text style={{ fontSize: 14, color: '#6B7C76' }}>知时 · 安农校园信息雷达</Text>
+      <Text style={{ fontSize: 14, color: '#00653E' }}>12</Text>
+    </Box>
+  </Box>
+</Slide>

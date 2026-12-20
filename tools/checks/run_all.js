@@ -79,7 +79,13 @@ const SUITE = [
   ['js', 'check_kpi_sync.js', 'KPI 同源守卫（物料/门户/数据源数字一致 + AI 区块透传）'],
   ['js', 'check_data_lineage.js', '数据血缘守卫（SSOT 派生关系/时效/LLM 产物诚实性）'],
   /* —— 两版交付 zip（Python zipfile 独立交叉校验，未打包时跳过不阻塞） —— */
-  ['py', 'check_two_versions.py', '两版交付 zip 交叉校验（CRC/中文名/必需条目/敏感排除）']
+  ['py', 'check_two_versions.py', '两版交付 zip 交叉校验（CRC/中文名/必需条目/敏感排除）'],
+  /* —— 静态深度补充（原未纳管，2026-12-20 改指向 miniprogram 真源后入列） —— */
+  ['js', 'check_js.js', '小程序 JS 语法（node vm 逐文件编译，33 个）'],
+  ['js', 'check_runtime.js', '小程序模块加载期真 require（41 项，抓启动崩）'],
+  ['js', 'check_wxml_compile.js', 'WXML 编译器行为模拟（表达式 + 条件链）'],
+  ['py', 'check_condchain.py', 'WXML wx:if/elif/else 链合法性'],
+  ['py', 'check_all.py', '小程序全量静态体检（语法/require/标签/处理器/配对）']
 ];
 
 const results = [];

@@ -18,7 +18,7 @@ import sys
 import pathlib
 import traceback
 
-ROOT = pathlib.Path(__file__).resolve().parents[2] / "知时小程序-拖入即可运行"
+ROOT = pathlib.Path(__file__).resolve().parents[2] / "miniprogram"
 
 problems = []
 notes = []
@@ -30,19 +30,34 @@ def add(msg, kind="FAIL"):
 
 # ---------------- A. JS 语法 ----------------
 def check_js_syntax():
-    print("---- A. JS 语法检查 ----")
+    """JS 语法校验必须交给 Node（v8 解析器）。
+
+    不能用 Python 的 compile() 去编译 JS 源文本：中文注释/字符串会直接报
+    `invalid character '·' (U+00B7)`，这是**假失败**（脚本自身 bug，曾长期
+    被误读成小程序有 33 处语法错误）。改为 `node --check` 逐文件校验；
+    node 不可用时如实说明并跳过，不假装通过。
+    """
+    print("---- A. JS 语法检查（node --check）----")
+    import subprocess
+    import shutil
+    node = shutil.which("node")
+    if not node:
+        print("[SKIP] 未找到 node，无法校验 JS 语法（已如实跳过，不计为通过）")
+        add("JS语法校验跳过：本机无 node", kind="NOTE")
+        return
     js_files = sorted(ROOT.rglob("**/*.js"))
     js_files = [f for f in js_files if "node_modules" not in f.parts]
     for f in js_files:
-        src = f.read_text(encoding="utf-8")
         rel = f.relative_to(ROOT)
-        try:
-            compile(src, str(f), "exec")
+        r = subprocess.run([node, "--check", str(f)],
+                            capture_output=True, text=True, encoding="utf-8", errors="replace")
+        if r.returncode == 0:
             print(f"[OK  ] {rel}")
-        except SyntaxError as e:
-            print(f"[FAIL] {rel}  line {e.lineno}: {e.msg}")
-            print(f"        -> {e.text.strip() if e.text else ''}")
-            add(f"JS语法 {rel}:{e.lineno} {e.msg}")
+        else:
+            msg = (r.stderr or r.stdout or "").strip().splitlines()
+            head = msg[0] if msg else "syntax error"
+            print(f"[FAIL] {rel}  {head}")
+            add(f"JS语法 {rel}: {head}")
 
 
 # ---------------- B. require 可解析 ----------------

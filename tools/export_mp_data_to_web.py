@@ -15,11 +15,16 @@
 import re
 import json
 import pathlib
+import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 MP_NOTICES = ROOT / "miniprogram" / "data" / "notices.js"
 MP_APP = ROOT / "miniprogram" / "app.js"
 OUT = ROOT / "web" / "zhishi-data.js"
+
+# JS 字面量解析器与同源守卫（check_parity.py）共用一份实现，见 tools/lib/js_literal.py
+sys.path.insert(0, str(ROOT / "tools"))
+from lib.js_literal import js_obj_to_json as _js_obj_to_json  # noqa: E402
 
 
 def extract_array_literal(src, name):
@@ -85,22 +90,14 @@ def extract_object_literal(src, name):
 
 
 def js_obj_to_json(literal):
+    """JS 对象/数组字面量 → Python 对象。
+
+    实现已抽到 tools/lib/js_literal.py，与 tools/checks/check_parity.py 共用一份。
+    为什么必须共用：同源一致性守卫要拿同一个解析器解同一份数据，
+    两边各抄一份迟早漂移；而且这里曾经踩过「双引号串里的英文撇号被当成
+    单引号字符串」的坑（见 js_literal.single_to_double_quotes 的注释）。
     """
-    把 JS 对象/数组字面量转成 Python 对象。
-    我们的数据是纯 JSON 子集（只有引号字符串、数字、null、true/false、嵌套），
-    所以直接当 JSON 解析即可 —— 但键可能不带引号，需要补上。
-    """
-    s = literal
-    # 去掉 JS 注释（/* ... */ 和行首 // ...）—— 通知数据块的首尾可能带说明注释
-    s = re.sub(r"/\*.*?\*/", "", s, flags=re.S)
-    s = re.sub(r"(?m)^\s*//.*$", "", s)
-    # 给裸键补引号： { id: "x" }  →  { "id": "x" }
-    s = re.sub(r"([{,]\s*)([A-Za-z_$][\w$]*)\s*:", r'\1"\2":', s)
-    # 单引号 → 双引号（数据里应该没有，稳妥起见）
-    s = re.sub(r"'([^'\\]*)'", r'"\1"', s)
-    # 去掉 JS 尾随逗号： [1,2,] 或 {a:1,}
-    s = re.sub(r",(\s*[\]}])", r"\1", s)
-    return json.loads(s)
+    return _js_obj_to_json(literal)
 
 
 def build_meta(notices):

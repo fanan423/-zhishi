@@ -38,7 +38,11 @@ function computeStat() {
   if (!m) throw new Error('无法从 zhishi-data.js 解析 ZS_DATA');
   const all = JSON.parse(m[1]).NOTICES || [];
   const real = all.filter((n) => n.real);
-  const iso = new Date().toISOString().slice(0, 10);
+  /* ★ 基准日取本地日期：toISOString() 是 UTC，GMT+8 的 00:00–08:00
+   *   会得到「昨天」，与端上现算 / refresh_countdowns.js 差一天。 */
+  const _d = new Date();
+  const iso = _d.getFullYear() + '-' + String(_d.getMonth() + 1).padStart(2, '0')
+    + '-' + String(_d.getDate()).padStart(2, '0');
   const T = new Date(iso + 'T00:00:00');
   let valid = 0, expired = 0;
   all.forEach((n) => {

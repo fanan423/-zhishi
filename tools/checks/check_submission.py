@@ -177,7 +177,13 @@ ck("tools/export_docx.py 存在", exporter.exists())
 if exporter.exists():
     if PY_TRIED:
         print(f"  · 解释器探测：{'，'.join(PY_TRIED)} → 采用 {PY}")
-    r2 = subprocess.run([PY, str(exporter)], cwd=str(ROOT),
+    # 导出到临时目录验收，**不写回 docs/**：
+    # 早先直接跑 `export_docx.py`（无 --sid）会把 docs/项目说明文档_知时.docx
+    # 覆盖成「（待填）」封面，把人工填好的学号冲掉。自检只读产物、不改产物。
+    # 目录必须落在 ROOT 内（export_docx.py 用 relative_to(ROOT) 打印路径）。
+    _tmp_out = str(ROOT / ".cache" / "_docx_check")
+    pathlib.Path(_tmp_out).mkdir(parents=True, exist_ok=True)
+    r2 = subprocess.run([PY, str(exporter), "--out", _tmp_out], cwd=str(ROOT),
                         capture_output=True, text=True, encoding="utf-8", errors="replace",
                         timeout=180)
     ck("导出器可跑通（exit=0）", r2.returncode == 0,
@@ -185,7 +191,7 @@ if exporter.exists():
     o2 = (r2.stdout or "") + (r2.stderr or "")
     ck("导出器 8/8 章套版成功", "套版成功章节：8/8" in o2)
     ck("导出器未伪造个人信息", "不伪造个人信息" in o2 or "（待填）" in o2)
-    docx_out = DOCS / "项目说明文档_知时.docx"
+    docx_out = pathlib.Path(_tmp_out) / "项目说明文档_知时.docx"
     ck("产出 docx 存在", docx_out.exists())
     if docx_out.exists():
         ck("docx 体量合理（>40KB）", docx_out.stat().st_size > 40 * 1024,

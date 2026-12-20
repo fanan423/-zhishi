@@ -1,0 +1,84 @@
+<Slide style={{ width: 1280, height: 720, background: '#FFFFFF', padding: 0, fontFamily: 'Arial', eaFontFamily: 'Microsoft YaHei' }}>
+  <Box style={{ position: 'relative', width: 1280, height: 720 }}>
+    <Box style={{ position: 'absolute', top: 0, left: 0, width: 1280, height: 56, background: '#00653E' }} />
+    <Box style={{ position: 'absolute', top: 56, left: 60, width: 1160, height: 1, background: '#D6E0DB' }} />
+    <Image src="assets/ahau_logo.png" style={{ position: 'absolute', top: 660, right: 96, width: 34, height: 34, opacity: 0.9 }} />
+
+    <Box style={{ position: 'absolute', top: 70, left: 60, width: 1160, height: 62 }}>
+      <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+        <Box style={{ width: 6, height: 34, background: '#F3AE00', borderRadius: 3 }} />
+        <Text style={{ fontSize: 34, color: '#00653E', fontWeight: 'bold' }}>痛点三 · AI 说的话你敢信吗：13 问答，每句都带依据</Text>
+      </Box>
+      <Text style={{ fontSize: 15, color: '#6B7C76', marginTop: 4 }}>答案由真实字段算出、必须附依据一行、算不出来就如实说算不出来</Text>
+    </Box>
+
+    <Box style={{ position: 'absolute', top: 152, left: 60, width: 560, height: 306, padding: 18, background: '#00653E', borderRadius: 10 }}>
+      <Text style={{ fontSize: 19, color: '#FFFFFF', fontWeight: 'bold' }}>问「今天有什么非要办的？」</Text>
+      <Box style={{ marginTop: 14, padding: 14, background: '#0E2B20', borderRadius: 8 }}>
+        <Text style={{ fontSize: 15, color: '#D8EFE2', lineHeight: 1.5 }}>答：今天没有截止的通知，可以安心。</Text>
+      </Box>
+      <Box style={{ marginTop: 10, padding: 14, background: '#0E2B20', borderRadius: 8 }}>
+        <Text style={{ fontSize: 15, color: '#F3AE00', lineHeight: 1.5 }}>依据：统计口径——与你有关（订阅标签 + 身份匹配）且倒计时为 0 的条目。</Text>
+      </Box>
+      <Text style={{ fontSize: 15, color: '#BFD9CC', lineHeight: 1.5, marginTop: 14 }}>不是生成了「看起来合理」的一句，而是从真实字段数出来的——今天没有就是没有，不编一件事给你。</Text>
+    </Box>
+
+    <Box style={{ position: 'absolute', top: 152, left: 644, width: 576, height: 306, padding: 18, background: '#F7FAF8', border: '1px solid #D6E0DB', borderTop: '5px solid #E77844', borderRadius: 10 }}>
+      <Text style={{ fontSize: 19, color: '#00653E', fontWeight: 'bold' }}>三条铁律，写在自查报告里</Text>
+      <Box style={{ gap: 10, marginTop: 12 }}>
+        <Box style={{ padding: '8px 12px', background: '#E9F3EE', borderRadius: 6 }}>
+          <Text style={{ fontSize: 15, color: '#00653E', fontWeight: 'bold' }}>1 · 答案由真实字段算出</Text>
+          <Text style={{ fontSize: 13, color: '#4A5A54', marginTop: 2 }}>不凭空生成结论</Text>
+        </Box>
+        <Box style={{ padding: '8px 12px', background: '#E9F3EE', borderRadius: 6 }}>
+          <Text style={{ fontSize: 15, color: '#00653E', fontWeight: 'bold' }}>2 · 必须附「依据」一行</Text>
+          <Text style={{ fontSize: 13, color: '#4A5A54', marginTop: 2 }}>说明算法与统计口径，能逐条核对</Text>
+        </Box>
+        <Box style={{ padding: '8px 12px', background: '#E9F3EE', borderRadius: 6 }}>
+          <Text style={{ fontSize: 15, color: '#00653E', fontWeight: 'bold' }}>3 · 算不出来就说算不出来</Text>
+          <Text style={{ fontSize: 13, color: '#4A5A54', marginTop: 2 }}>数据不足时如实说明，不编一个像样的答案</Text>
+        </Box>
+      </Box>
+      <Text style={{ fontSize: 14, color: '#6B7C76', marginTop: 12 }}>踩过的坑：曾把「全校第八周专业课考试安排」误当可报机会，加机会类白名单后修复。</Text>
+    </Box>
+
+    <Box style={{ position: 'absolute', top: 470, left: 60, width: 1160, height: 112, padding: '14px 18px', background: '#F3F8F5', border: '1px solid #D6E0DB', borderRadius: 10 }}>
+      <Text style={{ fontSize: 16, color: '#00653E', fontWeight: 'bold' }}>13 个可计算的问答，分 6 组——全是学生真会问的</Text>
+      <Box style={{ marginTop: 10, flexDirection: 'row', gap: 10 }}>
+        <Box style={{ flex: 1, padding: '8px 10px', background: '#FFFFFF', border: '1px solid #D6E0DB', borderRadius: 6 }}>
+          <Text style={{ fontSize: 13, color: '#00653E', fontWeight: 'bold' }}>今天 / 这周</Text>
+          <Text style={{ fontSize: 12, color: '#4A5A54', marginTop: 2 }}>今天有什么非要办的 / 哪天能空</Text>
+        </Box>
+        <Box style={{ flex: 1, padding: '8px 10px', background: '#FFFFFF', border: '1px solid #D6E0DB', borderRadius: 6 }}>
+          <Text style={{ fontSize: 13, color: '#00653E', fontWeight: 'bold' }}>先办哪个</Text>
+          <Text style={{ fontSize: 12, color: '#4A5A54', marginTop: 2 }}>只办一件选哪个 / 今日待办清单</Text>
+        </Box>
+        <Box style={{ flex: 1, padding: '8px 10px', background: '#FFFFFF', border: '1px solid #D6E0DB', borderRadius: 6 }}>
+          <Text style={{ fontSize: 13, color: '#00653E', fontWeight: 'bold' }}>我漏了什么</Text>
+          <Text style={{ fontSize: 12, color: '#4A5A54', marginTop: 2 }}>是不是漏了 / 有没有过期的</Text>
+        </Box>
+        <Box style={{ flex: 1, padding: '8px 10px', background: '#FFFFFF', border: '1px solid #D6E0DB', borderRadius: 6 }}>
+          <Text style={{ fontSize: 13, color: '#00653E', fontWeight: 'bold' }}>是不是给我的</Text>
+          <Text style={{ fontSize: 12, color: '#4A5A54', marginTop: 2 }}>全校能报 / 点名本学院 / 硬门槛</Text>
+        </Box>
+        <Box style={{ flex: 1, padding: '8px 10px', background: '#FFFFFF', border: '1px solid #D6E0DB', borderRadius: 6 }}>
+          <Text style={{ fontSize: 13, color: '#00653E', fontWeight: 'bold' }}>要准备什么</Text>
+          <Text style={{ fontSize: 12, color: '#4A5A54', marginTop: 2 }}>把所有待办的材料汇总成一张清单</Text>
+        </Box>
+        <Box style={{ flex: 1, padding: '8px 10px', background: '#FFFFFF', border: '1px solid #D6E0DB', borderRadius: 6 }}>
+          <Text style={{ fontSize: 13, color: '#00653E', fontWeight: 'bold' }}>数据可靠吗</Text>
+          <Text style={{ fontSize: 12, color: '#4A5A54', marginTop: 2 }}>哪些必须看原文 / 会不会骗我</Text>
+        </Box>
+      </Box>
+    </Box>
+
+    <Box style={{ position: 'absolute', top: 588, left: 60, width: 1160, height: 50, justifyContent: 'center' }}>
+      <Text style={{ fontSize: 19, color: '#00653E', fontWeight: 'bold', textAlign: 'center' }}>143 条真实通知全部带官网链接可核对；每个数字都有出处，查得到才算数</Text>
+    </Box>
+
+    <Box style={{ position: 'absolute', top: 670, left: 60, width: 1160, flexDirection: 'row', justifyContent: 'space-between' }}>
+      <Text style={{ fontSize: 14, color: '#6B7C76' }}>知时 · 安农校园信息雷达</Text>
+      <Text style={{ fontSize: 14, color: '#00653E' }}>07</Text>
+    </Box>
+  </Box>
+</Slide>

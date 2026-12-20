@@ -1,0 +1,66 @@
+<Slide style={{ width: 1280, height: 720, background: '#FFFFFF', padding: 0, fontFamily: 'Arial', eaFontFamily: 'Microsoft YaHei' }}>
+  <Box style={{ position: 'relative', width: 1280, height: 720 }}>
+    <Box style={{ position: 'absolute', top: 0, left: 0, width: 1280, height: 56, background: '#00653E' }} />
+    <Box style={{ position: 'absolute', top: 56, left: 60, width: 1160, height: 1, background: '#D6E0DB' }} />
+    <Image src="assets/ahau_logo.png" style={{ position: 'absolute', top: 660, right: 96, width: 34, height: 34, opacity: 0.9 }} />
+    <Box style={{ position: 'absolute', top: 70, left: 60, width: 1160, height: 62 }}>
+      <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+        <Box style={{ width: 6, height: 34, background: '#F3AE00', borderRadius: 3 }} />
+        <Text style={{ fontSize: 34, color: '#00653E', fontWeight: 'bold' }}>AI 不是装饰：有留痕、有对照、有降级</Text>
+      </Box>
+      <Text style={{ fontSize: 15, color: '#6B7C76', marginTop: 4 }}>评委问「是不是假 AI」时，构建期留痕 + 在线真调，当场可核验</Text>
+    </Box>
+
+    <Box style={{ position: 'absolute', top: 154, left: 60, width: 1160, height: 180, flexDirection: 'row', gap: 16 }}>
+      <Box style={{ width: 376, padding: 20, background: '#E9F3EE', borderRadius: 10, justifyContent: 'center' }}>
+        <Text style={{ fontSize: 64, color: '#00653E', fontWeight: 'bold', textAlign: 'center' }}>36/36</Text>
+        <Text style={{ fontSize: 18, color: '#1A2420', textAlign: 'center', marginTop: 4 }}>理解层真调成功</Text>
+      </Box>
+      <Box style={{ width: 376, padding: 20, background: '#E9F3EE', borderRadius: 10, justifyContent: 'center' }}>
+        <Text style={{ fontSize: 64, color: '#00653E', fontWeight: 'bold', textAlign: 'center' }}>22/22</Text>
+        <Text style={{ fontSize: 18, color: '#1A2420', textAlign: 'center', marginTop: 4 }}>推荐层真调成功</Text>
+      </Box>
+      <Box style={{ width: 376, padding: 20, background: '#F3F8F5', borderRadius: 10, justifyContent: 'center' }}>
+        <Text style={{ fontSize: 64, color: '#00653E', fontWeight: 'bold', textAlign: 'center' }}>27/27</Text>
+        <Text style={{ fontSize: 18, color: '#4A5A54', textAlign: 'center', marginTop: 4 }}>全量自检通过</Text>
+      </Box>
+    </Box>
+
+    <Box style={{ position: 'absolute', top: 354, left: 60, width: 1160, height: 172, flexDirection: 'row', gap: 16 }}>
+      <Box style={{ width: 376, padding: 16, background: '#F7FAF8', border: '1px solid #D6E0DB', borderTop: '5px solid #E77844', borderRadius: 10 }}>
+        <Text style={{ fontSize: 19, color: '#00653E', fontWeight: 'bold' }}>构建期 · 运行留痕</Text>
+        <Box style={{ gap: 8, marginTop: 12 }}>
+          <Text style={{ fontSize: 15, color: '#4A5A54', lineHeight: 1.4 }}>mode=llm · model=auto · 提示词 v1.1.0 / v1.0.0</Text>
+          <Text style={{ fontSize: 15, color: '#4A5A54', lineHeight: 1.4 }}>agent_run.json / ai_recommend_snapshot.json</Text>
+          <Text style={{ fontSize: 15, color: '#4A5A54', lineHeight: 1.4 }}>举证副本随交付物一同提交</Text>
+        </Box>
+      </Box>
+      <Box style={{ width: 376, padding: 16, background: '#E9F3EE', border: '2px solid #00653E', borderRadius: 10 }}>
+        <Text style={{ fontSize: 19, color: '#00653E', fontWeight: 'bold' }}>在线真后端 · 现场核验</Text>
+        <Box style={{ gap: 8, marginTop: 12 }}>
+          <Text style={{ fontSize: 15, color: '#1A2420', lineHeight: 1.4 }}>?selftest=1 显示通道、模型、真调条数</Text>
+          <Text style={{ fontSize: 15, color: '#1A2420', lineHeight: 1.4 }}>免密钥云大模型，实时推荐不靠快照</Text>
+          <Text style={{ fontSize: 15, color: '#1A2420', lineHeight: 1.4 }}>云数据库持久化画像与运行留痕</Text>
+        </Box>
+      </Box>
+      <Box style={{ width: 376, padding: 16, background: '#F7FAF8', border: '1px solid #D6E0DB', borderTop: '5px solid #E77844', borderRadius: 10 }}>
+        <Text style={{ fontSize: 19, color: '#00653E', fontWeight: 'bold' }}>规则降级 · 不冒充</Text>
+        <Box style={{ gap: 8, marginTop: 12 }}>
+          <Text style={{ fontSize: 15, color: '#4A5A54', lineHeight: 1.4 }}>断网/服务故障时规则完整保底，不白屏</Text>
+          <Text style={{ fontSize: 15, color: '#4A5A54', lineHeight: 1.4 }}>模型理由 + 规则分对照，来源如实标注</Text>
+          <Text style={{ fontSize: 15, color: '#4A5A54', lineHeight: 1.4 }}>调不到就如实降级，绝不冒充 AI</Text>
+        </Box>
+      </Box>
+    </Box>
+
+    <Box style={{ position: 'absolute', top: 546, left: 60, width: 1160, height: 104, background: '#00653E', borderRadius: 10, justifyContent: 'center', alignItems: 'center' }}>
+      <Text style={{ fontSize: 16, color: '#F3AE00', fontWeight: 'bold', textAlign: 'center' }}>对应评分表：创新 30% · 实用 25% · 技术实现 25% · 用户体验 20% —— 四维全覆盖</Text>
+      <Text style={{ fontSize: 19, color: '#FFFFFF', fontWeight: 'bold', textAlign: 'center', marginTop: 6 }}>离线快照可演、在线真调可验——两条链路都说清楚</Text>
+    </Box>
+
+    <Box style={{ position: 'absolute', top: 670, left: 60, width: 1160, flexDirection: 'row', justifyContent: 'space-between' }}>
+      <Text style={{ fontSize: 14, color: '#6B7C76' }}>知时 · 安农校园信息雷达</Text>
+      <Text style={{ fontSize: 14, color: '#00653E' }}>11</Text>
+    </Box>
+  </Box>
+</Slide>

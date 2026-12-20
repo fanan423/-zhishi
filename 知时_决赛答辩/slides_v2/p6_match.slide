@@ -1,0 +1,79 @@
+<Slide style={{ width: 1280, height: 720, background: '#FFFFFF', padding: 0, fontFamily: 'Arial', eaFontFamily: 'Microsoft YaHei' }}>
+  <Box style={{ position: 'relative', width: 1280, height: 720 }}>
+    <Box style={{ position: 'absolute', top: 0, left: 0, width: 1280, height: 56, background: '#00653E' }} />
+    <Box style={{ position: 'absolute', top: 56, left: 60, width: 1160, height: 1, background: '#D6E0DB' }} />
+    <Image src="assets/ahau_logo.png" style={{ position: 'absolute', top: 660, right: 96, width: 34, height: 34, opacity: 0.9 }} />
+
+    <Box style={{ position: 'absolute', top: 70, left: 60, width: 1160, height: 62 }}>
+      <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+        <Box style={{ width: 6, height: 34, background: '#F3AE00', borderRadius: 3 }} />
+        <Text style={{ fontSize: 34, color: '#00653E', fontWeight: 'bold' }}>痛点二 · 推送太吵与你无关：28 条里只打扰 0 条</Text>
+      </Box>
+      <Text style={{ fontSize: 15, color: '#6B7C76', marginTop: 4 }}>先筛出跟你有关的，再决定什么时候该打扰——打扰是有成本的，所以必须给得出理由</Text>
+    </Box>
+
+    <Box style={{ position: 'absolute', top: 150, left: 60, width: 560, height: 300, padding: 18, background: '#F7FAF8', border: '1px solid #D6E0DB', borderTop: '5px solid #E77844', borderRadius: 10 }}>
+      <Text style={{ fontSize: 19, color: '#00653E', fontWeight: 'bold' }}>只留和我有关的 · 四道筛子</Text>
+      <Box style={{ gap: 7, marginTop: 10 }}>
+        <Box style={{ padding: '6px 10px', background: '#E9F3EE', borderRadius: 6 }}>
+          <Text style={{ fontSize: 15, color: '#00653E', fontWeight: 'bold' }}>1)  非学生事项先拦</Text>
+          <Text style={{ fontSize: 13, color: '#4A5A54', lineHeight: 1.4, marginTop: 1 }}>会议 / 巡察 / 值班表 / 经费公示，进来第一道就被拦掉</Text>
+        </Box>
+        <Box style={{ padding: '6px 10px', background: '#E9F3EE', borderRadius: 6 }}>
+          <Text style={{ fontSize: 15, color: '#00653E', fontWeight: 'bold' }}>2)  标签或关键词命中</Text>
+          <Text style={{ fontSize: 13, color: '#4A5A54', lineHeight: 1.4, marginTop: 1 }}>你关注了转专业 / 奖助学金 / 竞赛 / 考试，相关才留</Text>
+        </Box>
+        <Box style={{ padding: '6px 10px', background: '#E9F3EE', borderRadius: 6 }}>
+          <Text style={{ fontSize: 15, color: '#00653E', fontWeight: 'bold' }}>3)  学院归属 且 学历层次</Text>
+          <Text style={{ fontSize: 13, color: '#4A5A54', lineHeight: 1.4, marginTop: 1 }}>院网通知只推本院；没填学院、明写全校、来源认不出一律放行</Text>
+        </Box>
+        <Box style={{ padding: '6px 10px', background: '#E9F3EE', borderRadius: 6 }}>
+          <Text style={{ fontSize: 15, color: '#00653E', fontWeight: 'bold' }}>4)  同 URL 只留一条</Text>
+          <Text style={{ fontSize: 13, color: '#4A5A54', lineHeight: 1.4, marginTop: 1 }}>采集池和手录撞同一篇，列表里不出现两张一样的卡</Text>
+        </Box>
+      </Box>
+    </Box>
+
+    <Box style={{ position: 'absolute', top: 150, left: 644, width: 576, height: 300, padding: 18, background: '#00653E', borderRadius: 10 }}>
+      <Box style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+        <Text style={{ fontSize: 19, color: '#FFFFFF', fontWeight: 'bold' }}>再说「什么时候才打扰」</Text>
+        <Text style={{ fontSize: 14, color: '#F3AE00' }}>知时指数</Text>
+      </Box>
+      <Box style={{ marginTop: 8, flexDirection: 'row', alignItems: 'flex-end', gap: 10 }}>
+        <Text style={{ fontSize: 46, color: '#F3AE00', fontWeight: 'bold' }}>0</Text>
+        <Text style={{ fontSize: 15, color: '#E9F3EE', marginBottom: 8 }}>比较从容</Text>
+      </Box>
+      <Text style={{ fontSize: 13, color: '#BFD9CC', marginTop: 2 }}>今天 0 条 · 三天内 0 条 · 一周内 0 条 · 共 28 条与我有关</Text>
+      <Box style={{ marginTop: 12, gap: 7 }}>
+        <Text style={{ fontSize: 15, color: '#FFFFFF', lineHeight: 1.5 }}>分箱：今天要办 0 · 三天内 0 · 一周内 0 · 本月内 1 · 长期有效 27</Text>
+        <Text style={{ fontSize: 15, color: '#FFFFFF', lineHeight: 1.5 }}>只推「今天 / 三天内」：0 条打扰，28 条静默进流</Text>
+        <Text style={{ fontSize: 15, color: '#FFFFFF', lineHeight: 1.5 }}>长期有效那 27 条里 14 条已过期，徽标写「已过期」不冒充待办</Text>
+        <Text style={{ fontSize: 15, color: '#E9F3EE', lineHeight: 1.5 }}>每条都列理由：你关注了「奖助学金」· 可参与 · 可核对原文</Text>
+      </Box>
+      <Text style={{ fontSize: 14, color: '#F3AE00', marginTop: 10 }}>没有理由的推送，宁可安静</Text>
+    </Box>
+
+    <Box style={{ position: 'absolute', top: 462, left: 60, width: 1160, height: 112, padding: '14px 18px', background: '#F3F8F5', border: '1px solid #D6E0DB', borderRadius: 10 }}>
+      <Text style={{ fontSize: 16, color: '#00653E', fontWeight: 'bold' }}>同一条通知，两种人看到的结果不一样</Text>
+      <Box style={{ marginTop: 10, flexDirection: 'row', gap: 14 }}>
+        <Box style={{ flex: 1, padding: '10px 14px', background: '#FFFFFF', border: '1px solid #D6E0DB', borderRadius: 6 }}>
+          <Text style={{ fontSize: 14, color: '#00653E', fontWeight: 'bold' }}>信息与人工智能学院 · 大一</Text>
+          <Text style={{ fontSize: 13, color: '#4A5A54', lineHeight: 1.45, marginTop: 3 }}>机械与车辆工程学院第十六周考试安排 → 不推（院网通知只推本院）</Text>
+        </Box>
+        <Box style={{ flex: 1, padding: '10px 14px', background: '#FFFFFF', border: '1px solid #D6E0DB', borderRadius: 6 }}>
+          <Text style={{ fontSize: 14, color: '#00653E', fontWeight: 'bold' }}>工学院 · 车辆工程</Text>
+          <Text style={{ fontSize: 13, color: '#4A5A54', lineHeight: 1.45, marginTop: 3 }}>同一条 → 推（本院官网发的，就该本院学生看）</Text>
+        </Box>
+      </Box>
+    </Box>
+
+    <Box style={{ position: 'absolute', top: 584, left: 60, width: 1160, height: 46, justifyContent: 'center' }}>
+      <Text style={{ fontSize: 19, color: '#00653E', fontWeight: 'bold', textAlign: 'center' }}>28 条与我有关，0 条打扰——今天没有非办不可的事，其余全部安静地躺在流里</Text>
+    </Box>
+
+    <Box style={{ position: 'absolute', top: 670, left: 60, width: 1160, flexDirection: 'row', justifyContent: 'space-between' }}>
+      <Text style={{ fontSize: 14, color: '#6B7C76' }}>知时 · 安农校园信息雷达</Text>
+      <Text style={{ fontSize: 14, color: '#00653E' }}>06</Text>
+    </Box>
+  </Box>
+</Slide>

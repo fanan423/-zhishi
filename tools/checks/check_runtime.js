@@ -4,7 +4,7 @@ const fs = require('fs');
 const path = require('path');
 const Module = require('module');
 
-const ROOT = 'D:\\新建文件夹\\Claw\\校园信息雷达\\知时小程序-拖入即可运行';
+const ROOT = path.resolve(__dirname, '..', '..', 'miniprogram');
 
 // ---- 伪造小程序环境 ----
 const storage = {};

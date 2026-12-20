@@ -27,6 +27,10 @@ MP_NOTICES = ROOT / "miniprogram" / "data" / "notices.js"
 MP_SEARCH = ROOT / "miniprogram" / "utils" / "search.js"
 MP_STORE = ROOT / "miniprogram" / "utils" / "store.js"
 
+# JS 字面量解析器与导出器（export_mp_data_to_web.py）共用一份实现
+sys.path.insert(0, str(ROOT / "tools"))
+from lib.js_literal import js_obj_to_json as _js_obj_to_json  # noqa: E402
+
 errors = []
 warns = []
 
@@ -110,12 +114,10 @@ def parse_notices_js(src):
             if depth == 0:
                 lit = src[i:j + 1]
                 break
-    lit = re.sub(r"/\*.*?\*/", "", lit, flags=re.S)
-    lit = re.sub(r"(?m)^\s*//.*$", "", lit)
-    lit = re.sub(r"([{,]\s*)([A-Za-z_$][\w$]*)\s*:", r'\1"\2":', lit)
-    lit = re.sub(r"'([^'\\]*)'", r'"\1"', lit)
-    lit = re.sub(r",(\s*[\]}])", r"\1", lit)
-    return json.loads(lit)
+    # 与 tools/export_mp_data_to_web.py 共用同一份解析器（tools/lib/js_literal.py）：
+    # 两边各抄一份必然漂移；且旧写法把双引号串里的英文撇号当单引号定界符，
+    # 见 js_literal.single_to_double_quotes 的注释。
+    return _js_obj_to_json(lit)
 
 
 print("\n【2】数据一致性")
@@ -166,6 +168,43 @@ ok = mp_interests == web_interests
 print(f"  {'✓' if ok else '✗'} 画像关注项一致（{web_interests}）")
 if not ok:
     errors.append(f"画像不一致：web {web_interests} vs mp {mp_interests}")
+
+
+# ---------- 2b. JS 字面量解析器防回归 ----------
+print("\n【2b】JS 字面量解析器防回归（英文撇号 / 引号 / 转义）")
+# 背景：大模型产出的 source_quote 里会带英文撇号（Mongkut's Institute …）。
+# 旧实现用 re.sub(r"'([^'\\]*)'", …) 全局换单引号，会把**双引号串内部**的两个
+# 撇号之间整段吞掉，把合法的 notices.js 变成非法 JSON，导出器 aggregate 直接崩。
+# 这里把当时踩雷的形态固化成回归用例，防止再次退化。
+_PARSER_CASES = [
+    ("双引号串内单个撇号", '{ a: "Mongkut\'s Institute" }', {"a": "Mongkut's Institute"}),
+    ("双引号串内两个撇号", '{ a: "Kongchang\'s and Attribute\'s" }',
+     {"a": "Kongchang's and Attribute's"}),
+    ("真单引号串仍然可用", "{ a: 'x' }", {"a": "x"}),
+    ("单引号串内的双引号", "{ a: 'say \"hi\"' }", {"a": 'say "hi"'}),
+    ("单引号串内的转义撇号", "{ a: 'it\\'s' }", {"a": "it's"}),
+    ("unicode 转义与普通转义并存", '{ a: "a\\\\b \\"c\\" d" }', {"a": 'a\\b "c" d'}),
+]
+for _name, _lit, _want in _PARSER_CASES:
+    try:
+        _got = _js_obj_to_json(_lit)
+    except Exception as _e:  # noqa: BLE001
+        _got = f"<解析异常 {_e}>"
+    _ok = _got == _want
+    print(f"  {'✓' if _ok else '✗'} {_name}")
+    if not _ok:
+        errors.append(f"字面量解析回归：{_name} 得到 {_got!r}，期望 {_want!r}")
+
+# 导出器必须复用同一份解析器，不允许再各抄一份正则
+_exp_src = (ROOT / "tools" / "export_mp_data_to_web.py").read_text(encoding="utf-8")
+_uses_shared = "from lib.js_literal import js_obj_to_json" in _exp_src
+_no_dup_regex = "re.sub(r\"'([^'\\\\]*)'\"" not in _exp_src
+print(f"  {'✓' if _uses_shared else '✗'} 导出器复用 lib/js_literal.py")
+print(f"  {'✓' if _no_dup_regex else '✗'} 导出器已移除旧的单引号正则")
+if not _uses_shared:
+    errors.append("export_mp_data_to_web.py 未复用 tools/lib/js_literal.py 的解析器")
+if not _no_dup_regex:
+    errors.append("export_mp_data_to_web.py 仍留有旧的单引号全局替换正则")
 
 
 # ---------- 3. 检索算法关键常量 ----------

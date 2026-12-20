@@ -1,0 +1,54 @@
+<Slide style={{ width: 1280, height: 720, background: '#FFFFFF', padding: 0, fontFamily: 'Arial', eaFontFamily: 'Microsoft YaHei' }}>
+  <Box style={{ position: 'relative', width: 1280, height: 720 }}>
+    <Box style={{ position: 'absolute', top: 0, left: 0, width: 1280, height: 56, background: '#00653E' }} />
+    <Box style={{ position: 'absolute', top: 56, left: 60, width: 1160, height: 1, background: '#D6E0DB' }} />
+    {/* 右下角校徽水印 */}
+    <Image src="assets/ahau_logo.png" style={{ position: 'absolute', top: 660, right: 96, width: 34, height: 34, opacity: 0.9 }} />
+    <Box style={{ position: 'absolute', top: 70, left: 60, width: 1160, height: 62 }}>
+      <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+        <Box style={{ width: 6, height: 34, background: '#F3AE00', borderRadius: 3 }} />
+        <Text style={{ fontSize: 34, color: '#00653E', fontWeight: 'bold' }}>问题不是懒，是信息到不了人手上</Text>
+      </Box>
+      <Text style={{ fontSize: 15, color: '#6B7C76', marginTop: 4 }}>从「你问它答」的检索，跃迁到「不问也给」的预警</Text>
+    </Box>
+
+    <Box style={{ position: 'absolute', top: 150, left: 60, width: 540, height: 330, padding: 24, background: '#F7FAF8', border: '1px solid #D6E0DB', borderLeft: '6px solid #E77844', borderRadius: 10 }}>
+      <Text style={{ fontSize: 24, color: '#1A2420', fontWeight: 'bold', marginBottom: 14 }}>学生不知道有这回事</Text>
+      <Text style={{ fontSize: 19, color: '#4A5A54', lineHeight: 1.6 }}>通知散落在教务处、学院、学工处、图书馆、公众号、班群六个地方。</Text>
+      <Text style={{ fontSize: 19, color: '#4A5A54', lineHeight: 1.6, marginTop: 12 }}>学生不知道去哪找，更不知道该问什么。错过一次，可能就是一个不可逆的机会。</Text>
+      <Box style={{ marginTop: 20, flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+        <Box style={{ padding: '6px 12px', background: '#E9F3EE', borderRadius: 6 }}><Text style={{ fontSize: 15, color: '#00653E' }}>教务处</Text></Box>
+        <Box style={{ padding: '6px 12px', background: '#E9F3EE', borderRadius: 6 }}><Text style={{ fontSize: 15, color: '#00653E' }}>学院</Text></Box>
+        <Box style={{ padding: '6px 12px', background: '#E9F3EE', borderRadius: 6 }}><Text style={{ fontSize: 15, color: '#00653E' }}>学工处</Text></Box>
+        <Box style={{ padding: '6px 12px', background: '#E9F3EE', borderRadius: 6 }}><Text style={{ fontSize: 15, color: '#00653E' }}>图书馆</Text></Box>
+        <Box style={{ padding: '6px 12px', background: '#E9F3EE', borderRadius: 6 }}><Text style={{ fontSize: 15, color: '#00653E' }}>公众号</Text></Box>
+        <Box style={{ padding: '6px 12px', background: '#E9F3EE', borderRadius: 6 }}><Text style={{ fontSize: 15, color: '#00653E' }}>班群</Text></Box>
+      </Box>
+    </Box>
+
+    <Box style={{ position: 'absolute', top: 150, left: 624, width: 596, height: 330, padding: 24, background: '#00653E', borderRadius: 10 }}>
+      <Text style={{ fontSize: 24, color: '#FFFFFF', fontWeight: 'bold', marginBottom: 14 }}>知时的切口：三问式卡片</Text>
+      <Box style={{ gap: 14 }}>
+        <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}><Text style={{ fontSize: 22, color: '#F3AE00', fontWeight: 'bold' }}>01</Text><Text style={{ fontSize: 20, color: '#FFFFFF' }}>谁能报 · 按身份筛出相关的</Text></Box>
+        <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}><Text style={{ fontSize: 22, color: '#F3AE00', fontWeight: 'bold' }}>02</Text><Text style={{ fontSize: 20, color: '#FFFFFF' }}>剩几天 · 倒计时实时现算</Text></Box>
+        <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}><Text style={{ fontSize: 22, color: '#F3AE00', fontWeight: 'bold' }}>03</Text><Text style={{ fontSize: 20, color: '#FFFFFF' }}>怎么办 · 材料与入口一目了然</Text></Box>
+      </Box>
+      <Text style={{ fontSize: 17, color: '#E9F3EE', lineHeight: 1.6, marginTop: 22 }}>把 800 字通知压成 3 句人话，按你的身份筛出相关的，主动送到眼前。</Text>
+    </Box>
+
+    <Box style={{ position: 'absolute', top: 500, left: 60, width: 1160, height: 92, padding: 18, background: '#E9F3EE', borderRadius: 10, justifyContent: 'center', flexDirection: 'row', alignItems: 'center', gap: 16 }}>
+      <Box style={{ width: 10, height: 10, borderRadius: 5, background: '#E77844' }} />
+      <Text style={{ fontSize: 26, color: '#00653E', fontWeight: 'bold', textAlign: 'center' }}>判断发生在 AI 这边，不是用户这边</Text>
+      <Box style={{ width: 10, height: 10, borderRadius: 5, background: '#E77844' }} />
+    </Box>
+    <Box style={{ position: 'absolute', top: 602, left: 60, width: 1160, height: 54, background: '#F3F8F5', border: '1px solid #D6E0DB', borderRadius: 8, flexDirection: 'row', alignItems: 'center', padding: '0 22px', gap: 18 }}>
+      <Text style={{ fontSize: 15, color: '#00653E', fontWeight: 'bold' }}>真实一幕</Text>
+      <Text style={{ fontSize: 16, color: '#4A5A54' }}>转专业线上申请窗口只有 4 天（上一年 12/8–12/11）、第一、第二两个志愿依序选录、错过就只能等下一学年——不知道，机会就过去了</Text>
+    </Box>
+
+    <Box style={{ position: 'absolute', top: 670, left: 60, width: 1160, flexDirection: 'row', justifyContent: 'space-between' }}>
+      <Text style={{ fontSize: 14, color: '#6B7C76' }}>知时 · 安农校园信息雷达</Text>
+      <Text style={{ fontSize: 14, color: '#00653E' }}>03</Text>
+    </Box>
+  </Box>
+</Slide>

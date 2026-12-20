@@ -1,0 +1,59 @@
+<Slide style={{ width: 1280, height: 720, background: '#FFFFFF', padding: 0, fontFamily: 'Arial', eaFontFamily: 'Microsoft YaHei' }}>
+  <Box style={{ position: 'relative', width: 1280, height: 720 }}>
+    <Box style={{ position: 'absolute', top: 0, left: 0, width: 1280, height: 56, background: '#00653E' }} />
+    <Box style={{ position: 'absolute', top: 56, left: 60, width: 1160, height: 1, background: '#D6E0DB' }} />
+    <Image src="assets/ahau_logo.png" style={{ position: 'absolute', top: 660, right: 96, width: 34, height: 34, opacity: 0.9 }} />
+    <Box style={{ position: 'absolute', top: 70, left: 60, width: 1160, height: 62 }}>
+      <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+        <Box style={{ width: 6, height: 34, background: '#F3AE00', borderRadius: 3 }} />
+        <Text style={{ fontSize: 34, color: '#00653E', fontWeight: 'bold' }}>一条通知走完全流程</Text>
+      </Box>
+      <Text style={{ fontSize: 15, color: '#6B7C76', marginTop: 4 }}>看到通知 → 核对原文 → 追问细节 → 落到日历，同一条数据贯穿到底</Text>
+    </Box>
+
+    <Box style={{ position: 'absolute', top: 162, left: 60, width: 1160, height: 330, flexDirection: 'row', gap: 20 }}>
+      <Box style={{ flex: 1, padding: 20, background: '#F7FAF8', border: '1px solid #D6E0DB', borderRadius: 10 }}>
+        <Box style={{ width: 40, height: 40, background: '#00653E', borderRadius: 6, justifyContent: 'center', alignItems: 'center' }}><Text style={{ fontSize: 20, color: '#FFFFFF', fontWeight: 'bold' }}>1</Text></Box>
+        <Text style={{ fontSize: 22, color: '#1A2420', fontWeight: 'bold', marginTop: 14 }}>通知</Text>
+        <Text style={{ fontSize: 17, color: '#4A5A54', lineHeight: 1.6, marginTop: 10 }}>按可解释分数排序，只推相符通知，逐条给理由。分数就是理由的总和。</Text>
+      </Box>
+      <Box style={{ flex: 1, padding: 20, background: '#F7FAF8', border: '1px solid #D6E0DB', borderRadius: 10 }}>
+        <Box style={{ width: 40, height: 40, background: '#00653E', borderRadius: 6, justifyContent: 'center', alignItems: 'center' }}><Text style={{ fontSize: 20, color: '#FFFFFF', fontWeight: 'bold' }}>2</Text></Box>
+        <Text style={{ fontSize: 22, color: '#1A2420', fontWeight: 'bold', marginTop: 14 }}>详情溯源</Text>
+        <Text style={{ fontSize: 17, color: '#4A5A54', lineHeight: 1.6, marginTop: 10 }}>每句结论挂原文引文锚点，点要点跳原文高亮、点原文跳回要点，双向联动。</Text>
+      </Box>
+      <Box style={{ flex: 1, padding: 20, background: '#E9F3EE', border: '2px solid #00653E', borderRadius: 10 }}>
+        <Box style={{ width: 40, height: 40, background: '#E77844', borderRadius: 6, justifyContent: 'center', alignItems: 'center' }}><Text style={{ fontSize: 20, color: '#FFFFFF', fontWeight: 'bold' }}>3</Text></Box>
+        <Text style={{ fontSize: 22, color: '#00653E', fontWeight: 'bold', marginTop: 14 }}>问答</Text>
+        <Text style={{ fontSize: 17, color: '#1A2420', lineHeight: 1.6, marginTop: 10 }}>13 问 6 组，答案由真实字段算出并附「依据」；算不出来就直说算不出来。</Text>
+      </Box>
+      <Box style={{ flex: 1, padding: 20, background: '#F7FAF8', border: '1px solid #D6E0DB', borderRadius: 10 }}>
+        <Box style={{ width: 40, height: 40, background: '#00653E', borderRadius: 6, justifyContent: 'center', alignItems: 'center' }}><Text style={{ fontSize: 20, color: '#FFFFFF', fontWeight: 'bold' }}>4</Text></Box>
+        <Text style={{ fontSize: 22, color: '#1A2420', fontWeight: 'bold', marginTop: 14 }}>日历</Text>
+        <Text style={{ fontSize: 17, color: '#4A5A54', lineHeight: 1.6, marginTop: 10 }}>与日程同一批数据、同一套倒计时，不会出现两边结论打架。</Text>
+      </Box>
+    </Box>
+
+    <Box style={{ position: 'absolute', top: 500, left: 60, width: 1160, flexDirection: 'row', justifyContent: 'center' }}>
+      <Box style={{ padding: '8px 28px', background: '#E9F3EE', borderRadius: 20 }}>
+        <Text style={{ fontSize: 16, color: '#00653E', fontWeight: 'bold', textAlign: 'center' }}>四步用的是同一条通知、同一份数据 —— 不是四个独立功能</Text>
+      </Box>
+    </Box>
+
+    <Box style={{ position: 'absolute', top: 528, left: 60, width: 1160, height: 112, flexDirection: 'row', gap: 20 }}>
+      <Box style={{ flex: 1, padding: 18, background: '#F3F8F5', borderRadius: 10, justifyContent: 'center' }}>
+        <Text style={{ fontSize: 20, color: '#00653E', fontWeight: 'bold' }}>AI 推荐 · 22/22 构建期真调</Text>
+        <Text style={{ fontSize: 16, color: '#4A5A54', marginTop: 6 }}>按画像算相关性分 + 理由 + 逐字引文 + 规则分对照</Text>
+      </Box>
+      <Box style={{ flex: 1, padding: 18, background: '#F3F8F5', borderRadius: 10, justifyContent: 'center' }}>
+        <Text style={{ fontSize: 20, color: '#00653E', fontWeight: 'bold' }}>自查报告 · 27/27 全绿</Text>
+        <Text style={{ fontSize: 16, color: '#4A5A54', marginTop: 6 }}>三条铁律 + 疑点标注 + 可举证清单 + 审计留痕</Text>
+      </Box>
+    </Box>
+
+    <Box style={{ position: 'absolute', top: 670, left: 60, width: 1160, flexDirection: 'row', justifyContent: 'space-between' }}>
+      <Text style={{ fontSize: 14, color: '#6B7C76' }}>知时 · 安农校园信息雷达</Text>
+      <Text style={{ fontSize: 14, color: '#00653E' }}>04</Text>
+    </Box>
+  </Box>
+</Slide>

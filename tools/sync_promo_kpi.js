@@ -36,7 +36,10 @@ function computeStat() {
   const all = data.NOTICES || [];
   const real = all.filter((n) => n.real);
   const today = new Date();
-  const iso = today.toISOString().slice(0, 10);
+  /* ★ 本地日期（不是 UTC）：7:30 定时任务时 UTC 仍是昨天，用 toISOString()
+   *   会让「未过期/已过期」这两个 KPI 跟着差一天、与守卫口径不一致。 */
+  const iso = today.getFullYear() + '-' + String(today.getMonth() + 1).padStart(2, '0')
+    + '-' + String(today.getDate()).padStart(2, '0');
   let valid = 0, expired = 0;
   all.forEach((n) => {
     if (!n.deadline) return;
@@ -75,6 +78,17 @@ function syncOne(file, stat, report) {
   let s = fs.readFileSync(p, 'utf8');
   const orig = s;
   const changes = [];
+
+  /* 形式 0（★ 幂等刷新）：已经带 data-kpi="real" 标记的位置，直接把数字刷成现算值。
+   * 旧版只补标记、不刷新已标记的值：数据涨到 143 后同步器报「无需改动」，
+   * 但页面里标着 data-kpi="real" 的仍是旧数字 124 —— 标记成了摆设，
+   * check_kpi_sync 直接变红。这里先刷新已标记值，再走后面补标记的逻辑。 */
+  s = s.replace(/(<(?:b|span)[^>]*data-kpi="real"[^>]*>\s*)(\d+)(\s*<\/(?:b|span)>)/g,
+    (whole, pre, num, post) => {
+      if (num === String(stat.real)) return whole;
+      changes.push('已标记 ' + num + '→' + stat.real + ' (真实通知 KPI)');
+      return pre + stat.real + post;
+    });
 
   // 形式 1：<b>156</b><span>全部通知/通知池 ...</span>  → 换成真实通知数
   s = s.replace(/<b>(\d+)<\/b>\s*(<span>[^<]*(?:全部通知|通知池|真实通知)[^<]*<\/span>)/g,

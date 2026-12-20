@@ -531,9 +531,21 @@ function buildPush(opts) {
 
   /* 非学生事项（纪委会议/巡察/值班表/经费公示/学校新闻…）不进通知列表：
    * 它们不是给学生办的待办，留在池里会挤掉真机会。仍在搜索/全库里可见。 */
-  const feedStudent = feed.filter(n => String(n.audience || '').indexOf('非学生事项') < 0);
+  let feedStudent = feed.filter(n => String(n.audience || '').indexOf('非学生事项') < 0);
 
-  const cards = feedStudent.map(n => {
+  /* 同一篇通知（同 URL）只留一条：采集池与手录可能各收一次同一个页面，
+   * 不去重会在推送流里出现两张一模一样的卡片。按源数组顺序取第一条
+   * （与分数无关，稳定），无 url 的条目（演示样例等）不参与去重。与网页版 buildPush 同源。 */
+  const seenUrl = {};
+  feedStudent = feedStudent.filter(n => {
+    const u = String(n.url || '').trim();
+    if (!u) return true;
+    if (seenUrl[u]) return false;
+    seenUrl[u] = 1;
+    return true;
+  });
+
+  let cards = feedStudent.map(n => {
     const lv = levelOfCd(n.countdown);
     const isNew = !seen[n.id];
     const fb = feedbackFor(n, fbAll);
@@ -551,8 +563,11 @@ function buildPush(opts) {
     const reasonLine = expiredR ? expiredR.label : (top ? top.label : '已按你的档案匹配');
     return Object.assign({}, n, {
       pushLevel: lv,
-      pushLevelLabel: meta.label,
-      pushLevelIcon: meta.icon,
+      /* 徽标要跟倒计时说同一句话：过期条目 pushLevel 也是 far（归档档，不打扰），
+       * 但徽标再写「长期有效」就和卡片上的「已过期」自相矛盾（与网页版 buildPush 同源）。
+       * pushLevel 不动 —— 分档 / 分箱 / shouldNotify 全部依赖它。 */
+      pushLevelLabel: (typeof n.countdown === 'number' && n.countdown < 0) ? '已过期' : meta.label,
+      pushLevelIcon: (typeof n.countdown === 'number' && n.countdown < 0) ? '⚫' : meta.icon,
       pushScore: score,
       pushRaw: rawScore,            // 未夹零的原始分：仅用于排序细分（过期条目都夹到 0 后靠它排序）
       pushReasons: reasons,

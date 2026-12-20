@@ -102,8 +102,17 @@ if (real && mp.length) {
     '⑤ 真实条数 ' + mpReal + ' ≥ 采集底本 ' + real.length + '（允许少量价值过滤剔除）');
 }
 
-/* ---------- 时效健康度（报告性，不作硬断言） ---------- */
-const iso = new Date().toISOString().slice(0, 10);
+/* ---------- 时效健康度（报告性，不作硬断言） ----------
+ * ★ 基准日一律取**本地**日期，不能用 toISOString()（UTC）：
+ *   本地 GMT+8 的 00:00–08:00，UTC 日期还是「昨天」。
+ *   7:30 定时任务正好落在窗口内 —— 那样这里算出来的基准日比
+ *   refresh_countdowns.js（本地日期）早一天，countdown 自洽断言会天天误红。 */
+function localISO(d) {
+  const x = d || new Date();
+  return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0')
+    + '-' + String(x.getDate()).padStart(2, '0');
+}
+const iso = localISO();
 const T = new Date(iso + 'T00:00:00');
 let expired = 0, valid = 0, withDdl = 0;
 mp.forEach((n) => {
@@ -116,6 +125,30 @@ mp.forEach((n) => {
 
 /* ---------- llm 产物诚实性 ---------- */
 const enhanced = mp.filter((n) => n.llm);
+/* 日期合法：deadline 必须是真实存在的 YYYY-MM-DD，否则页面上会出现
+ * 「截止 2026-12-00」这种不存在的日子（实测 real-014 因原文 "12 月 0 4 日"
+ * 数字间带空格、正则只吃到 "0" 而中招）。这一条是数据层的最后一道兜底。 */
+const BAD_DATE = mp.filter((n) => {
+  const s = String(n.deadline || '');
+  if (!s) return false;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return true;
+  const [y, m, d] = s.split('-').map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  return dt.getUTCFullYear() !== y || dt.getUTCMonth() !== m - 1 || dt.getUTCDate() !== d;
+});
+ck(!BAD_DATE.length, 'deadline 全为真实存在的日期'
+  + (BAD_DATE.length ? '（非法：' + BAD_DATE.slice(0, 3).map((n) => n.id + '=' + n.deadline).join('、') + '）' : ''));
+
+/* countdown 必须是 number 或 null，且与 deadline 自洽 */
+const BAD_CD = mp.filter((n) => {
+  if (!n.deadline) return false;
+  const d = new Date(n.deadline + 'T00:00:00');
+  if (isNaN(d)) return false;
+  const want = Math.round((d - new Date(iso + 'T00:00:00')) / 86400000);
+  return n.countdown !== null && typeof n.countdown === 'number' && n.countdown !== want;
+});
+ck(!BAD_CD.length, 'countdown 与 deadline 自洽（基准 ' + iso + '）'
+  + (BAD_CD.length ? '（不符 ' + BAD_CD.slice(0, 3).map((n) => n.id + '=' + n.countdown).join('、') + '）' : ''));
 ck(enhanced.every((n) => n.llm.offline === true), '所有 llm 产物标注 offline:true（不冒充实时）');
 ck(enhanced.every((n) => ['full', 'partial', 'none'].includes(n.llm.quoteMatch)),
   '所有 llm 产物引文定位等级合法');
