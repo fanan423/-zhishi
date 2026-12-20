@@ -4,7 +4,8 @@
   "private": true,
   "description": "知时 · 安农校园信息雷达 —— 原创代码类参赛作品（自检与智能体运行器共用依赖）",
   "dependencies": {
-    "@tencent-ai/workbuddy-cloud-sdk": "^0.1.4-dev.ca27990.202610161713"
+    "@tencent-ai/workbuddy-cloud-sdk": "^0.1.4-dev.ca27990.202610161713",
+    "playwright-core": "^1.66.1"
   },
   "devDependencies": {
     "jsdom": "^24.0.0"

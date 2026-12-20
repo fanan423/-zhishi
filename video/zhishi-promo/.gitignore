@@ -1,0 +1,28 @@
+# ── 构建产物 / 依赖（可重建，不入库）──
+node_modules/
+out/
+.cache_ocr.py
+*.log
+
+# ── 字体：Noto Serif SC / Noto Sans SC 可变字体（41MB，OFL 许可，可按 README 重新下载）──
+# 成片渲染需要它们；仓库不带，避免把 41MB 二进制塞进 git。
+public/fonts/*.ttf
+
+# ── 纹理：只入库渲染真正用到的那部分 ──
+# 用到：body-*.png（390 CSS 宽长截图，12MB）+ tab-*.png + nav-*.png（0.6MB）
+# 不入库：
+#   long-*.png（整页长截图原图 20MB，body 就是它裁掉导航栏得到的）
+#   d*.png（早期手机框截图 28MB，已被 body 取代）
+#   layout*.json / chrome.json（采集坐标留痕，仅供核对，渲染不读）
+public/textures/long-*.png
+public/textures/d*.png
+public/textures/layout.json
+public/textures/layout2.json
+public/textures/long.json
+public/textures/chrome.json
+
+# ── 旁白历史版本：只有 narration.v4.json 是定稿 ──
+audio/narration.json
+audio/narration.v2.json
+audio/narration.v3.json
+audio/s*.mp3
