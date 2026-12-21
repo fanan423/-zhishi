@@ -25,7 +25,7 @@ export const Scene03Home: React.FC<{ dur: number }> = ({ dur }) => {
     <AbsoluteFill style={{ backgroundColor: C.bg }}>
       {/* 背景：极淡的网格 + 绿色光晕，制造"信息流"的底噪 */}
       <AbsoluteFill style={{
-        background: `radial-gradient(900px 620px at 72% 44%, rgba(10,122,76,.12), rgba(244,247,244,0) 70%)`,
+        background: `radial-gradient(900px 620px at ${72 + 1.6 * Math.sin(f / 66)}% ${44 + 1.2 * Math.cos(f / 92)}%, rgba(10,122,76,.12), rgba(244,247,244,0) 70%)`,
       }} />
 
       <Kicker text="02 · 首页" frame={f} start={2} outAt={t(9.5)} />
@@ -36,7 +36,7 @@ export const Scene03Home: React.FC<{ dur: number }> = ({ dur }) => {
         frame={f}
         x={1330}
         y={500}
-        scale={1.05}
+        scale={1.04}
         rotY={-9}
         rotX={2}
         persp={2200}
@@ -44,6 +44,11 @@ export const Scene03Home: React.FC<{ dur: number }> = ({ dur }) => {
         navTitle="知时 · 信息雷达"
         glow={0.55}
         shadow={1}
+        enter={{ dur: 22, dy: 30 }}
+        sway={[
+          { frame: 0, sc: 0.95, rotY: 0, dy: 10 },
+          { frame: dur, sc: 1.0, rotY: 2.6, dy: -6 },
+        ]}
         overlay={null}
       />
 

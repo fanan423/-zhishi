@@ -47,7 +47,7 @@ export const Scene05Detail: React.FC<{ dur: number }> = ({ dur }) => {
   return (
     <AbsoluteFill style={{ backgroundColor: C.bg }}>
       <AbsoluteFill style={{
-        background: 'radial-gradient(950px 660px at 24% 50%, rgba(10,122,76,.10), rgba(244,247,244,0) 70%)',
+        background: `radial-gradient(950px 660px at ${24 + 1.6 * Math.sin(f / 66)}% ${50 + 1.2 * Math.cos(f / 92)}%, rgba(10,122,76,.10), rgba(244,247,244,0) 70%)`,
       }} />
       <Kicker text="04 · 一条通知的里子" frame={f} start={4} outAt={t(11.0)} />
 
@@ -57,13 +57,18 @@ export const Scene05Detail: React.FC<{ dur: number }> = ({ dur }) => {
         frame={f}
         x={620}
         y={500}
-        scale={1.05}
+        scale={1.04}
         rotY={8}
         rotX={2}
         persp={2200}
         glow={0.4}
         tab="detail"
         navTitle="通知详情"
+        enter={{ dur: 22, dy: 26 }}
+        sway={[
+          { frame: 0, sc: 0.955, rotY: 0, dy: 8 },
+          { frame: dur, sc: 1.0, rotY: -2.4, dy: -4 },
+        ]}
       />
 
       {/* 右侧：随滚动切换的标注 */}

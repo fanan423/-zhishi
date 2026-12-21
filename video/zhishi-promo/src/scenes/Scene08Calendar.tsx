@@ -25,7 +25,7 @@ export const Scene08Calendar: React.FC<{ dur: number }> = ({ dur }) => {
   return (
     <AbsoluteFill style={{ backgroundColor: C.bg }}>
       <AbsoluteFill style={{
-        background: 'radial-gradient(1100px 700px at 50% 42%, rgba(10,122,76,.10), rgba(244,247,244,0) 72%)',
+        background: `radial-gradient(1100px 700px at ${50 + 1.6 * Math.sin(f / 66)}% ${42 + 1.2 * Math.cos(f / 92)}%, rgba(10,122,76,.10), rgba(244,247,244,0) 72%)`,
       }} />
       <Kicker text="07 · 日历与日程" frame={f} start={3} outAt={t(7.6)} />
 
@@ -40,6 +40,11 @@ export const Scene08Calendar: React.FC<{ dur: number }> = ({ dur }) => {
         rotX={1}
         persp={2200}
         glow={0.35}
+        enter={{ dur: 22, dy: 28, delay: 0 }}
+        sway={[
+          { frame: 0, sc: 0.965, rotY: 0, dy: 8 },
+          { frame: dur, sc: 1.0, rotY: -1.8, dy: -2 },
+        ]}
         tab="cal"
         navTitle="日历 · 哪天忙一目了然"
       />
@@ -54,6 +59,11 @@ export const Scene08Calendar: React.FC<{ dur: number }> = ({ dur }) => {
         rotX={1}
         persp={2200}
         glow={0.35}
+        enter={{ dur: 22, dy: 28, delay: 10 }}
+        sway={[
+          { frame: 0, sc: 0.965, rotY: 0, dy: 8 },
+          { frame: dur, sc: 1.0, rotY: 1.8, dy: -2 },
+        ]}
         tab="timeline"
         navTitle="日程"
       />

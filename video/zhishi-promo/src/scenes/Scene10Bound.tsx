@@ -25,7 +25,7 @@ export const Scene10Bound: React.FC<{ dur: number }> = ({ dur }) => {
   return (
     <AbsoluteFill style={{ backgroundColor: C.bg }}>
       <AbsoluteFill style={{
-        background: 'radial-gradient(960px 660px at 22% 46%, rgba(10,122,76,.10), rgba(244,247,244,0) 70%)',
+        background: `radial-gradient(960px 660px at ${22 + 1.6 * Math.sin(f / 66)}% ${46 + 1.2 * Math.cos(f / 92)}%, rgba(10,122,76,.10), rgba(244,247,244,0) 70%)`,
       }} />
       <Kicker text="09 · 边界" frame={f} start={3} outAt={t(9.8)} />
 
@@ -35,11 +35,16 @@ export const Scene10Bound: React.FC<{ dur: number }> = ({ dur }) => {
         frame={f}
         x={560}
         y={500}
-        scale={1.05}
+        scale={1.04}
         rotY={7}
         rotX={1}
         persp={2200}
         glow={0.35}
+        enter={{ dur: 22, dy: 28 }}
+        sway={[
+          { frame: 0, sc: 0.95, rotY: 0, dy: 10 },
+          { frame: dur, sc: 1.0, rotY: -2.4, dy: -5 },
+        ]}
         tab="check"
         navTitle="数据自查"
       />

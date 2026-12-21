@@ -29,7 +29,7 @@ export const Scene09Push: React.FC<{ dur: number }> = ({ dur }) => {
   return (
     <AbsoluteFill style={{ backgroundColor: C.bg }}>
       <AbsoluteFill style={{
-        background: 'radial-gradient(1000px 660px at 74% 46%, rgba(10,122,76,.11), rgba(244,247,244,0) 72%)',
+        background: `radial-gradient(1000px 660px at ${74 + 1.6 * Math.sin(f / 66)}% ${46 + 1.2 * Math.cos(f / 92)}%, rgba(10,122,76,.11), rgba(244,247,244,0) 72%)`,
       }} />
       <Kicker text="08 · 订阅与提醒" frame={f} start={3} outAt={t(10.4)} />
 
@@ -44,6 +44,11 @@ export const Scene09Push: React.FC<{ dur: number }> = ({ dur }) => {
         rotX={1}
         persp={2200}
         glow={0.3}
+        enter={{ dur: 22, dy: 26, delay: 0 }}
+        sway={[
+          { frame: 0, sc: 0.965, rotY: 0, dy: 6 },
+          { frame: dur, sc: 1.0, rotY: -1.6, dy: -2 },
+        ]}
         tab="mine"
         navTitle="我的档案"
       />
@@ -58,6 +63,11 @@ export const Scene09Push: React.FC<{ dur: number }> = ({ dur }) => {
         rotX={1}
         persp={2200}
         glow={0.42}
+        enter={{ dur: 22, dy: 26, delay: 10 }}
+        sway={[
+          { frame: 0, sc: 0.965, rotY: 0, dy: 6 },
+          { frame: dur, sc: 1.0, rotY: 1.6, dy: -2 },
+        ]}
         tab="push"
         navTitle="推送设置"
       />

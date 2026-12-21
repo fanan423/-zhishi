@@ -33,7 +33,7 @@ export const Scene06LLM: React.FC<{ dur: number }> = ({ dur }) => {
   return (
     <AbsoluteFill style={{ backgroundColor: C.ink }}>
       <AbsoluteFill style={{
-        background: 'radial-gradient(980px 700px at 70% 44%, rgba(10,122,76,.36), rgba(15,26,21,0) 70%)',
+        background: `radial-gradient(980px 700px at ${70 + 1.6 * Math.sin(f / 66)}% ${44 + 1.2 * Math.cos(f / 92)}%, rgba(10,122,76,.36), rgba(15,26,21,0) 70%)`,
       }} />
       <Kicker text="05 · 大模型理解" frame={f} start={4} outAt={t(10.6)} />
 
@@ -100,10 +100,15 @@ export const Scene06LLM: React.FC<{ dur: number }> = ({ dur }) => {
         frame={f}
         x={1480}
         y={500}
-        scale={1.05}
+        scale={1.04}
         rotY={-8}
         rotX={2}
         glow={0.45}
+        enter={{ dur: 22, dy: 28 }}
+        sway={[
+          { frame: 0, sc: 0.95, rotY: 0, dy: 10 },
+          { frame: dur, sc: 1.0, rotY: 2.6, dy: -5 },
+        ]}
         tab="detail"
         navTitle="通知详情"
       />

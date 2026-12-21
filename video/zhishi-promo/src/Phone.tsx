@@ -22,6 +22,19 @@ const PHONE_FULL_H = PHONE_H + 26;
 
 /* cx/cy 为「正文坐标系」（body-*.png 的 CSS px，0..390 × 0..h）；会被夹在可滚范围内。 */
 export type CamKey = Key & { cx: number; cy: number; zoom: number };
+/* 画布空间的运镜轨道：sc=整机缩放倍率、rotY/rotX/rotZ=倾角、dy=上下位移。
+ * 只动「手机整体在画布里的大小/角度/位置」——屏幕内容不放大、不裁字，
+ * 但镜头有推进感（配 enter 入场，画面就不是死的）。
+ * 所有关键帧都受「整机必须完整落在安全区」的硬约束，越界会被夹回来。 */
+export type SwayKey = Key & { sc?: number; rotY?: number; rotX?: number; rotZ?: number; dy?: number };
+
+/* 轨道插值：某个 prop 没写过关键帧时返回 undefined（调用方用默认值兜底） */
+const trackOpt = (frame: number, keys: SwayKey[], prop: string, easing = easeInOut): number | undefined => {
+  const has = keys.some((k) => k[prop] !== undefined);
+  if (!has) return undefined;
+  const filled: Key[] = keys.map((k) => ({ frame: k.frame, [prop]: k[prop] ?? 0 }));
+  return track(frame, filled, prop, easing);
+};
 export const Phone: React.FC<{
   tex: string;
   cam: CamKey[];
@@ -33,16 +46,38 @@ export const Phone: React.FC<{
   overlay?: React.ReactNode;
   navTitle?: string;
   tab?: string; // tabbar 高亮态（截图文件名后缀）
+  /** 入场动效：整机淡入 + 轻微上浮缩放（不改变最终位置，不会出画） */
+  enter?: { dur?: number; dy?: number; delay?: number };
+  /** 运镜轨道（画布空间）：整机缓慢推近/倾角摆动，屏幕内容不动 */
+  sway?: SwayKey[];
 }> = ({
   tex, cam, frame, x = 960, y = 540, scale = 1,
   rotZ = 0, rotX = 0, rotY = 0, persp = 1700,
   shadow = 1, dim = 0, glow = 0, chrome = true,
-  children, overlay, navTitle = '知时 · 信息雷达', tab,
+  children, overlay, navTitle = '知时 · 信息雷达', tab, enter, sway,
 }) => {
   const t = TEX[tex] ?? { w: 391, h: 832 };
   const cx = track(frame, cam, 'cx', easeInOut);
   const cyRaw = track(frame, cam, 'cy', easeInOut);
-  const zoom = track(frame, cam, 'zoom', easeInOut);
+  /* 屏内缩放的安全上限：正文左右各有 16 CSS px 内边距，
+   * zoom 到 1.06 时最外侧元素仍在 390 宽屏幕内（z=1.09 才会切到边）。
+   * 夹在 1.06 以内 → 「有推近的动效」但「屏幕上不会被切字」。 */
+  const ZOOM_MAX = 1.06;
+  const zoom = Math.min(track(frame, cam, 'zoom', easeInOut), ZOOM_MAX);
+
+  /* 入场：只做「短距离上浮 + 缩放微收 + 淡入」，不做横向位移，避免中途出画 */
+  const enterP = enter
+    ? rise(frame, enter.delay ?? 0, enter.dur ?? 20)
+    : 1;
+  const enterDy = enter ? (enter.dy ?? 26) : 0;
+  const enterScale = enter ? 1 - 0.05 * (1 - enterP) : 1;
+
+  const swayKeys = sway ?? [];
+  const scMul = trackOpt(frame, swayKeys, 'sc') ?? 1;
+  const swRotY = rotY + (trackOpt(frame, swayKeys, 'rotY') ?? 0);
+  const swRotX = rotX + (trackOpt(frame, swayKeys, 'rotX') ?? 0);
+  const swRotZ = rotZ + (trackOpt(frame, swayKeys, 'rotZ') ?? 0);
+  const swDy = trackOpt(frame, swayKeys, 'dy') ?? 0;
 
   /* 整机约束：手机（含机身描边）必须完整落在「顶 26 / 底 940」的安全区里 ——
    * 之前 scale=1.5 / y=556 时手机高 1266px、上下各切掉 77/109px，
@@ -51,10 +86,10 @@ export const Phone: React.FC<{
   const SAFE_H = FIT_BOTTOM - FIT_TOP;        // 914
   const SAFE_W = W_CANVAS - 2 * 0;            // 横向不受限（x 由场景给）
   const maxByH = SAFE_H / PHONE_FULL_H;       // ≈ 1.05
-  const sc = Math.min(scale, maxByH, SAFE_W / PHONE_FULL_W);
+  const sc = Math.min(scale * scMul, maxByH, SAFE_W / PHONE_FULL_W);
   /* 手机中心夹进安全区，防止 y 给大了顶出去 */
   const halfH = (PHONE_FULL_H * sc) / 2;
-  const cyCanvas = Math.max(FIT_TOP + halfH, Math.min(y, FIT_BOTTOM - halfH));
+  const cyCanvas = Math.max(FIT_TOP + halfH, Math.min(y + swDy, FIT_BOTTOM - halfH));
 
   const areaH = PHONE_H - NAV_H;              // 772
   /* 屏幕底部有 70px 的 tabbar 压在内容之上，真正可见的内容区高度要减掉它。
@@ -75,8 +110,9 @@ export const Phone: React.FC<{
     <AbsoluteFill style={{ backgroundColor: 'transparent' }}>
       <div
         style={{
-          position: 'absolute', left: x, top: cyCanvas, width: 0, height: 0,
-          transform: `translate(-50%,-50%) perspective(${persp}px) rotateX(${rotX}deg) rotateY(${rotY}deg) rotateZ(${rotZ}deg) scale(${sc})`,
+          position: 'absolute', left: x, top: cyCanvas + enterDy * (1 - enterP), width: 0, height: 0,
+          opacity: enter ? (0.15 + 0.85 * enterP) : 1,
+          transform: `translate(-50%,-50%) perspective(${persp}px) rotateX(${swRotX}deg) rotateY(${swRotY}deg) rotateZ(${swRotZ}deg) scale(${sc * enterScale})`,
           transformStyle: 'preserve-3d',
         }}
       >

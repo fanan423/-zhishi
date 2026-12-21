@@ -23,7 +23,7 @@ export const Scene07Ask: React.FC<{ dur: number }> = ({ dur }) => {
   return (
     <AbsoluteFill style={{ backgroundColor: C.bg }}>
       <AbsoluteFill style={{
-        background: 'radial-gradient(920px 640px at 76% 48%, rgba(10,122,76,.12), rgba(244,247,244,0) 70%)',
+        background: `radial-gradient(920px 640px at ${76 + 1.6 * Math.sin(f / 66)}% ${48 + 1.2 * Math.cos(f / 92)}%, rgba(10,122,76,.12), rgba(244,247,244,0) 70%)`,
       }} />
       <Kicker text="06 · 有疑问直接问" frame={f} start={3} outAt={t(8.5)} />
 
@@ -33,11 +33,16 @@ export const Scene07Ask: React.FC<{ dur: number }> = ({ dur }) => {
         frame={f}
         x={1470}
         y={500}
-        scale={1.05}
+        scale={1.04}
         rotY={-9}
         rotX={2}
         persp={2200}
         glow={0.5}
+        enter={{ dur: 22, dy: 30 }}
+        sway={[
+          { frame: 0, sc: 0.95, rotY: 0, dy: 10 },
+          { frame: dur, sc: 1.0, rotY: 2.6, dy: -6 },
+        ]}
         tab="ask"
         navTitle="问答 · 有问题直接问"
       />

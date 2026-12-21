@@ -32,7 +32,7 @@ export const Scene04Why: React.FC<{ dur: number }> = ({ dur }) => {
   return (
     <AbsoluteFill style={{ backgroundColor: C.ink }}>
       <AbsoluteFill style={{
-        background: 'radial-gradient(1000px 760px at 28% 46%, rgba(10,122,76,.40), rgba(15,26,21,0) 70%)',
+        background: `radial-gradient(1000px 760px at ${28 + 1.6 * Math.sin(f / 66)}% ${46 + 1.2 * Math.cos(f / 92)}%, rgba(10,122,76,.40), rgba(15,26,21,0) 70%)`,
       }} />
       <Kicker text="03 · 可解释排序" frame={f} start={4} outAt={t(9.8)} />
 
@@ -82,13 +82,18 @@ export const Scene04Why: React.FC<{ dur: number }> = ({ dur }) => {
         frame={f}
         x={1460}
         y={500}
-        scale={1.05}
+        scale={1.04}
         rotY={-8}
         rotX={2}
         dim={0.3}
         glow={0.5}
         tab="detail"
         navTitle="通知详情"
+        enter={{ dur: 22, dy: 28 }}
+        sway={[
+          { frame: 0, sc: 0.95, rotY: 0, dy: 10 },
+          { frame: dur, sc: 1.0, rotY: -2.6, dy: -5 },
+        ]}
         chrome={true}
       >
         {/* 正文坐标：relcard 在 y 248..471 */}
