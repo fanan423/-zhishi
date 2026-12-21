@@ -11,6 +11,15 @@ export const PHONE_H = 844;
 export const NAV_H = 72;
 export const TAB_H = 70;
 
+/* 画布尺寸与安全区：整机（含 13px 机身描边）必须完整落在画面里，
+ * 且底部要给字幕条（bottom:56，高约 72）让路，否则字幕会压在手机的 tabbar 上。 */
+const W_CANVAS = 1920;
+const H_CANVAS = 1080;
+const FIT_TOP = 26;
+const FIT_BOTTOM = 940;                       // 字幕条顶边约 952
+const PHONE_FULL_W = PHONE_W + 26;
+const PHONE_FULL_H = PHONE_H + 26;
+
 /* cx/cy 为「正文坐标系」（body-*.png 的 CSS px，0..390 × 0..h）；会被夹在可滚范围内。 */
 export type CamKey = Key & { cx: number; cy: number; zoom: number };
 export const Phone: React.FC<{
@@ -35,24 +44,39 @@ export const Phone: React.FC<{
   const cyRaw = track(frame, cam, 'cy', easeInOut);
   const zoom = track(frame, cam, 'zoom', easeInOut);
 
+  /* 整机约束：手机（含机身描边）必须完整落在「顶 26 / 底 940」的安全区里 ——
+   * 之前 scale=1.5 / y=556 时手机高 1266px、上下各切掉 77/109px，
+   * 导航栏和 tabbar 都缺一块。这里直接按可用高度反算上限，宁可小也不切。
+   * 安全区高 914 → 整机 870 高 → 最大 scale = 914/870 ≈ 1.05（单机场景）。 */
+  const SAFE_H = FIT_BOTTOM - FIT_TOP;        // 914
+  const SAFE_W = W_CANVAS - 2 * 0;            // 横向不受限（x 由场景给）
+  const maxByH = SAFE_H / PHONE_FULL_H;       // ≈ 1.05
+  const sc = Math.min(scale, maxByH, SAFE_W / PHONE_FULL_W);
+  /* 手机中心夹进安全区，防止 y 给大了顶出去 */
+  const halfH = (PHONE_FULL_H * sc) / 2;
+  const cyCanvas = Math.max(FIT_TOP + halfH, Math.min(y, FIT_BOTTOM - halfH));
+
   const areaH = PHONE_H - NAV_H;              // 772
-  /* 正文坐标系：辊动范围 0..(h - areaH/zoom)。cy 是视口中心落在正文里的位置。 */
-  const viewPortH = areaH / zoom;
+  /* 屏幕底部有 70px 的 tabbar 压在内容之上，真正可见的内容区高度要减掉它。
+   * 不减的话滚动定位会把「正好一屏」的内容压到 tabbar 底下，看起来像被切了一块。 */
+  const tabH = tab ? TAB_H : 0;
+  const visibleAreaH = areaH - tabH;          // 702
+  /* 正文坐标系：滚动范围 0..(h - visibleAreaH/zoom)。cy 是视口中心落在正文里的位置。 */
+  const viewPortH = visibleAreaH / zoom;
   const maxScroll = Math.max(0, t.h - viewPortH);
   const cy = Math.max(viewPortH / 2, Math.min(cyRaw, maxScroll + viewPortH / 2));
 
-  /* zoom 后 body 左上角应落在 (0, 0) 的屏幕坐标：把正文点 (cx, cy) 拉到视口中心
-   * 视口中心在「手机屏幕内」坐标 = (195, NAV_H + areaH/2)；但内容 div 的坐标系原点
-   * 是内容区左上角（导航栏下方），所以视口中心 = (195, areaH/2)。 */
+  /* zoom 后 body 左上角应落在 (0, 0) 的屏幕坐标：把正文点 (cx, cy) 拉到视口中心。
+   * 视口中心在「内容区」坐标里 = (195, visibleAreaH/2)。 */
   const VX = PHONE_W / 2;                     // 195
-  const VY = areaH / 2;                       // 386
+  const VY = visibleAreaH / 2;                // 351
 
   return (
     <AbsoluteFill style={{ backgroundColor: 'transparent' }}>
       <div
         style={{
-          position: 'absolute', left: x, top: y, width: 0, height: 0,
-          transform: `translate(-50%,-50%) perspective(${persp}px) rotateX(${rotX}deg) rotateY(${rotY}deg) rotateZ(${rotZ}deg) scale(${scale})`,
+          position: 'absolute', left: x, top: cyCanvas, width: 0, height: 0,
+          transform: `translate(-50%,-50%) perspective(${persp}px) rotateX(${rotX}deg) rotateY(${rotY}deg) rotateZ(${rotZ}deg) scale(${sc})`,
           transformStyle: 'preserve-3d',
         }}
       >

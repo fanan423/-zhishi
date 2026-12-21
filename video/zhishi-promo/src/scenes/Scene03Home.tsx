@@ -13,15 +13,11 @@ export const Scene03Home: React.FC<{ dur: number }> = ({ dur }) => {
   const f = useCurrentFrame();
   const t = (s: number) => vt('s02', s);
 
+  /* 首页整页只有 832 CSS 高，一屏就能装下全部内容：
+   * 固定停在第 1 屏（cy=351 → 可见 0..702），不再推近 —— 屏幕上任何字都不会被切。 */
   const cam: CamKey[] = [
-    { frame: 0, cx: 195, cy: 300, zoom: 1.04 },
-    { frame: t(2.6), cx: 195, cy: 320, zoom: 1.06 },
-    { frame: t(4.6), cx: 195, cy: 340, zoom: 1.16 },
-    { frame: t(6.4), cx: 195, cy: 300, zoom: 1.22 },
-    { frame: t(7.4), cx: 195, cy: 330, zoom: 1.24 },
-    { frame: t(8.4), cx: 195, cy: 360, zoom: 1.2 },
-    { frame: dur, cx: 195, cy: 370, zoom: 1.16 },
-    { frame: dur, cx: 195, cy: 300, zoom: 1.56 },
+    { frame: 0, cx: 195, cy: 351, zoom: 1 },
+    { frame: dur, cx: 195, cy: 351, zoom: 1 },
   ];
 
 
@@ -39,8 +35,8 @@ export const Scene03Home: React.FC<{ dur: number }> = ({ dur }) => {
         cam={cam}
         frame={f}
         x={1330}
-        y={556}
-        scale={1.5}
+        y={500}
+        scale={1.05}
         rotY={-9}
         rotX={2}
         persp={2200}

@@ -14,16 +14,16 @@ export const Scene09Push: React.FC<{ dur: number }> = ({ dur }) => {
   const f = useCurrentFrame();
   const t = (s: number) => vt('s08', s);
 
+  /* 左「我的档案」固定第一屏：身份 + 关注标签 chips（cy=351 → 0..702）。
+   * 右「推送设置」固定「提醒时间」那一屏：cy=1313 → 962..1664，
+   * 「与你相关 149 条 · 已规划提醒 4 条」和逐条提醒日期都在屏内。 */
   const camA: CamKey[] = [
-    { frame: 0, cx: 195, cy: 820, zoom: 1.0 },
-    { frame: t(2.6), cx: 195, cy: 840, zoom: 1.06 },
-    { frame: dur, cx: 195, cy: 850, zoom: 1.08 },
+    { frame: 0, cx: 195, cy: 351, zoom: 1 },
+    { frame: dur, cx: 195, cy: 351, zoom: 1 },
   ];
   const camB: CamKey[] = [
-    { frame: 0, cx: 195, cy: 280, zoom: 1.0 },
-    { frame: t(6.1), cx: 195, cy: 300, zoom: 1.06 },
-    { frame: t(7.6), cx: 195, cy: 820, zoom: 1.04 },
-    { frame: dur, cx: 195, cy: 860, zoom: 1.06 },
+    { frame: 0, cx: 195, cy: 1313, zoom: 1 },
+    { frame: dur, cx: 195, cy: 1313, zoom: 1 },
   ];
 
   return (
@@ -37,9 +37,9 @@ export const Scene09Push: React.FC<{ dur: number }> = ({ dur }) => {
         tex="mine"
         cam={camA}
         frame={f}
-        x={510}
-        y={610}
-        scale={1.2}
+        x={450}
+        y={500}
+        scale={0.96}
         rotY={6}
         rotX={1}
         persp={2200}
@@ -51,9 +51,9 @@ export const Scene09Push: React.FC<{ dur: number }> = ({ dur }) => {
         tex="push"
         cam={camB}
         frame={f}
-        x={1390}
-        y={600}
-        scale={1.28}
+        x={1440}
+        y={500}
+        scale={0.96}
         rotY={-7}
         rotX={1}
         persp={2200}
@@ -77,7 +77,7 @@ export const Scene09Push: React.FC<{ dur: number }> = ({ dur }) => {
 
       {/* 右下角：把"不打扰"这个设计点说出来 */}
       <div style={{
-        position: 'absolute', left: 860, top: 760, width: 300,
+        position: 'absolute', left: 848, top: 742, width: 236,
         opacity: rise(f, t(8.2), 18) * (1 - rise(f, t(10.3), 12)),
       }}>
         <div style={{

@@ -12,13 +12,14 @@ export const Scene08Calendar: React.FC<{ dur: number }> = ({ dur }) => {
   const f = useCurrentFrame();
   const t = (s: number) => vt('s07', s);
 
+  /* 两部手机都固定在第一屏（cy=351），不推近、不滚动。 */
   const camA: CamKey[] = [
-    { frame: 0, cx: 195, cy: 300, zoom: 1.0 },
-    { frame: dur, cx: 195, cy: 340, zoom: 1.1 },
+    { frame: 0, cx: 195, cy: 351, zoom: 1 },
+    { frame: dur, cx: 195, cy: 351, zoom: 1 },
   ];
   const camB: CamKey[] = [
-    { frame: 0, cx: 195, cy: 200, zoom: 1.0 },
-    { frame: dur, cx: 195, cy: 230, zoom: 1.08 },
+    { frame: 0, cx: 195, cy: 351, zoom: 1 },
+    { frame: dur, cx: 195, cy: 351, zoom: 1 },
   ];
 
   return (
@@ -32,9 +33,9 @@ export const Scene08Calendar: React.FC<{ dur: number }> = ({ dur }) => {
         tex="cal"
         cam={camA}
         frame={f}
-        x={510}
-        y={596}
-        scale={1.24}
+        x={470}
+        y={500}
+        scale={1.0}
         rotY={6}
         rotX={1}
         persp={2200}
@@ -46,9 +47,9 @@ export const Scene08Calendar: React.FC<{ dur: number }> = ({ dur }) => {
         tex="timeline"
         cam={camB}
         frame={f}
-        x={1410}
-        y={596}
-        scale={1.24}
+        x={1420}
+        y={500}
+        scale={1.0}
         rotY={-6}
         rotX={1}
         persp={2200}

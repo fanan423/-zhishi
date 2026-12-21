@@ -13,34 +13,34 @@ export const Scene05Detail: React.FC<{ dur: number }> = ({ dur }) => {
   const f = useCurrentFrame();
   const t = (s: number) => vt('s04', s);
 
+  /* 只做「整屏停靠」，不做连续滚动、不做推近 —— zoom 恒为 1，屏幕上不会切字。
+   * 三屏（每屏可见 702 CSS 高）：
+   *   屏1 cy=351  → 可见 0..702    标题 + 和你有关吗 + 关键信息
+   *   屏2 cy=1163 → 可见 812..1514 大模型理解 + 六个槽位 + 模型依据原文
+   *   屏3 cy=1944 → 可见 1593..2295 浓缩要点 + 要点/原文引文成对出现
+   * 屏间用 0.45s 的滑动过渡，像手指往上推一屏。 */
   const cam: CamKey[] = [
-    { frame: 0, cx: 195, cy: 180, zoom: 1.06 },
-    { frame: t(1.9), cx: 195, cy: 200, zoom: 1.1 },
-    { frame: t(3.6), cx: 195, cy: 240, zoom: 1.14 },
-    { frame: t(4.6), cx: 195, cy: 760, zoom: 1.06 },
-    { frame: t(5.9), cx: 195, cy: 900, zoom: 1.1 },
-    { frame: t(7.2), cx: 195, cy: 1330, zoom: 1.06 },
-    { frame: t(8.8), cx: 195, cy: 1400, zoom: 1.14 },
-    { frame: t(10.4), cx: 195, cy: 1370, zoom: 1.12 },
-    { frame: dur, cx: 195, cy: 1350, zoom: 1.1 },
+    { frame: 0, cx: 195, cy: 351, zoom: 1 },
+    { frame: t(3.5), cx: 195, cy: 351, zoom: 1 },
+    { frame: t(3.95), cx: 195, cy: 1163, zoom: 1 },
+    { frame: t(5.4), cx: 195, cy: 1163, zoom: 1 },
+    { frame: t(5.85), cx: 195, cy: 1944, zoom: 1 },
+    { frame: dur, cx: 195, cy: 1944, zoom: 1 },
   ];
 
+  /* 三条标注与三屏一一对应，出现/退场都卡在换屏那一下 */
   const notes = [
     {
-      at: 1.9, out: 3.9, title: '第一屏：先给结论',
-      body: '「和你有关吗」直接把原文的适用人群和你的档案并排放，能核对。',
+      at: 1.85, out: 3.55, title: '第一屏：先回答「和我有关吗」',
+      body: '「和你有关吗」把原文的适用人群和你的档案并排放，能逐项核对。',
     },
     {
-      at: 4.1, out: 5.7, title: '大模型理解',
-      body: '六个结构化槽位：事件类型 / 谁该看 / 要做什么 / 在哪办 / 截止 / 材料。',
+      at: 4.05, out: 5.45, title: '往下：大模型理解',
+      body: '六个结构化槽位 —— 事件类型 / 谁该看 / 要做什么 / 在哪办 / 截止时间 / 所需材料。',
     },
     {
-      at: 6.2, out: 8.6, title: '浓缩要点 — 原文引文',
-      body: '每句浓缩下面挂着原文引用，逐字比对得出「引文定位 full」。',
-    },
-    {
-      at: 8.8, out: 11.0, title: '每句都能查回原文',
-      body: '这一条 5 条要点、6 条引文，全部在原文里逐字命中。',
+      at: 6.0, out: 10.6, title: '再往下：浓缩要点 — 原文引文',
+      body: '每句浓缩下面挂着原文引用，逐字比对得出「引文定位 full」；每句都能查回原文。',
     },
   ];
 
@@ -55,9 +55,9 @@ export const Scene05Detail: React.FC<{ dur: number }> = ({ dur }) => {
         tex="detail"
         cam={cam}
         frame={f}
-        x={600}
-        y={556}
-        scale={1.5}
+        x={620}
+        y={500}
+        scale={1.05}
         rotY={8}
         rotX={2}
         persp={2200}

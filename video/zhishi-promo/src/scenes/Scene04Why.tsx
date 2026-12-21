@@ -22,11 +22,11 @@ export const Scene04Why: React.FC<{ dur: number }> = ({ dur }) => {
     { label: '新收录', v: '+8', at: 9.0 },
   ];
 
+  /* 固定在详情页第一屏（cy=351 → 可见 0..702）：标题、来源、relcard「和你有关吗」、
+   * 关键信息前三行都在这一屏里，高亮框也落在这一屏内。 */
   const cam: CamKey[] = [
-    { frame: 0, cx: 195, cy: 230, zoom: 1.06 },
-    { frame: t(9.6), cx: 195, cy: 260, zoom: 1.08 },
-    { frame: t(11.6), cx: 195, cy: 300, zoom: 1.14 },
-    { frame: dur, cx: 195, cy: 330, zoom: 1.16 },
+    { frame: 0, cx: 195, cy: 351, zoom: 1 },
+    { frame: dur, cx: 195, cy: 351, zoom: 1 },
   ];
 
   return (
@@ -37,9 +37,9 @@ export const Scene04Why: React.FC<{ dur: number }> = ({ dur }) => {
       <Kicker text="03 · 可解释排序" frame={f} start={4} outAt={t(9.8)} />
 
       {/* 左侧：标题 + 权重表 */}
-      <div style={{ position: 'absolute', left: 140, top: 210, width: 760 }}>
+      <div style={{ position: 'absolute', left: 140, top: 150, width: 800 }}>
         <div style={{
-          fontFamily: '"Zhishi Serif", "Noto Serif SC", serif', fontSize: 80, fontWeight: 700,
+          fontFamily: '"Zhishi Serif", "Noto Serif SC", serif', fontSize: 72, fontWeight: 700,
           color: '#F7F9F6', lineHeight: 1.2, opacity: rise(f, t(0.1), 20), letterSpacing: -1,
         }}>
           为什么<br />推给我？
@@ -57,7 +57,7 @@ export const Scene04Why: React.FC<{ dur: number }> = ({ dur }) => {
             const barW = 320 * a;
             return (
               <div key={w.label} style={{
-                display: 'flex', alignItems: 'center', gap: 20, height: 62,
+                display: 'flex', alignItems: 'center', gap: 20, height: 54,
                 opacity: a, transform: `translateX(${(1 - a) * 26}px)`,
               }}>
                 <span style={{ fontFamily: SANS, fontSize: 27, color: '#F7F9F6', width: 300 }}>{w.label}</span>
@@ -80,9 +80,9 @@ export const Scene04Why: React.FC<{ dur: number }> = ({ dur }) => {
         tex="detail"
         cam={cam}
         frame={f}
-        x={1480}
-        y={556}
-        scale={1.5}
+        x={1460}
+        y={500}
+        scale={1.05}
         rotY={-8}
         rotX={2}
         dim={0.3}
@@ -102,7 +102,7 @@ export const Scene04Why: React.FC<{ dur: number }> = ({ dur }) => {
 
       {/* 底部一句：详情页真实写着的那行话 */}
       <div style={{
-        position: 'absolute', left: 140, bottom: 120, width: 900,
+        position: 'absolute', left: 140, bottom: 168, width: 900,
         opacity: rise(f, t(12.0), 16) * (1 - rise(f, t(14.9), 12)),
       }}>
         <div style={{ fontFamily: SANS, fontSize: 21, color: C.gold, fontWeight: 700, letterSpacing: 1 }}>

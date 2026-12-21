@@ -13,11 +13,11 @@ export const Scene07Ask: React.FC<{ dur: number }> = ({ dur }) => {
   const f = useCurrentFrame();
   const t = (s: number) => vt('s06', s);
 
+  /* 固定停在问答第一屏（cy=351 → 可见 0..702）：头条卡、统计、已答问题卡、
+   * 以及卡里那行「依据」都在屏内。 */
   const cam: CamKey[] = [
-    { frame: 0, cx: 195, cy: 220, zoom: 1.04 },
-    { frame: t(2.4), cx: 195, cy: 260, zoom: 1.1 },
-    { frame: t(4.4), cx: 195, cy: 340, zoom: 1.16 },
-    { frame: dur, cx: 195, cy: 380, zoom: 1.18 },
+    { frame: 0, cx: 195, cy: 351, zoom: 1 },
+    { frame: dur, cx: 195, cy: 351, zoom: 1 },
   ];
 
   return (
@@ -31,9 +31,9 @@ export const Scene07Ask: React.FC<{ dur: number }> = ({ dur }) => {
         tex="ask"
         cam={cam}
         frame={f}
-        x={1340}
-        y={556}
-        scale={1.46}
+        x={1470}
+        y={500}
+        scale={1.05}
         rotY={-9}
         rotX={2}
         persp={2200}
@@ -43,7 +43,7 @@ export const Scene07Ask: React.FC<{ dur: number }> = ({ dur }) => {
       />
 
       {/* 左：标题与三条真实能力 */}
-      <div style={{ position: 'absolute', left: 130, top: 240, width: 700 }}>
+      <div style={{ position: 'absolute', left: 130, top: 240, width: 560 }}>
         <div style={{
           fontFamily: '"Zhishi Serif", "Noto Serif SC", serif', fontSize: 76, fontWeight: 700,
           color: C.ink, lineHeight: 1.22, letterSpacing: -1.2,
@@ -72,7 +72,7 @@ export const Scene07Ask: React.FC<{ dur: number }> = ({ dur }) => {
 
       {/* 右下：答案下面那行「依据」（真实页面里就长这样） */}
       <div style={{
-        position: 'absolute', right: 76, top: 180, width: 520, opacity: rise(f, t(3.1), 18) * (1 - rise(f, t(7.8), 12)),
+        position: 'absolute', left: 720, top: 300, width: 440, opacity: rise(f, t(3.1), 18) * (1 - rise(f, t(7.8), 12)),
       }}>
         <div style={{ fontFamily: SANS, fontSize: 20, fontWeight: 700, color: C.brand, letterSpacing: 1.4 }}>
           每个答案都带一行「依据」

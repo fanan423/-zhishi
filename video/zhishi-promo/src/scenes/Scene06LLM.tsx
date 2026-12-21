@@ -23,12 +23,11 @@ export const Scene06LLM: React.FC<{ dur: number }> = ({ dur }) => {
     { k: '所需材料', v: '工作领导小组名单、初审终审人员名单、选录细则' },
   ];
 
+  /* 固定停在大模型理解那一屏：cy=1163 → 可见 812..1514，
+   * 「大模型理解」标题、六个槽位、模型依据原文一段全在屏内。 */
   const cam: CamKey[] = [
-    { frame: 0, cx: 195, cy: 700, zoom: 1.04 },
-    { frame: t(3.3), cx: 195, cy: 800, zoom: 1.1 },
-    { frame: t(5.6), cx: 195, cy: 1180, zoom: 1.06 },
-    { frame: t(8.0), cx: 195, cy: 1300, zoom: 1.14 },
-    { frame: dur, cx: 195, cy: 1280, zoom: 1.1 },
+    { frame: 0, cx: 195, cy: 1163, zoom: 1 },
+    { frame: dur, cx: 195, cy: 1163, zoom: 1 },
   ];
 
   return (
@@ -99,9 +98,9 @@ export const Scene06LLM: React.FC<{ dur: number }> = ({ dur }) => {
         tex="detail"
         cam={cam}
         frame={f}
-        x={1520}
-        y={556}
-        scale={1.5}
+        x={1480}
+        y={500}
+        scale={1.05}
         rotY={-8}
         rotX={2}
         glow={0.45}
@@ -109,17 +108,19 @@ export const Scene06LLM: React.FC<{ dur: number }> = ({ dur }) => {
         navTitle="通知详情"
       />
 
-      {/* 标注：模型 / 提示词 / 引文定位 那一行是真实渲染在页面里的 */}
+      {/* 标注：模型 / 提示词 / 引文定位 那一行是真实渲染在页面里的
+       * （原来放在右上角，会压在手机屏幕上 → 改到左栏底部，整块文字不遮手机） */}
       <div style={{
-        position: 'absolute', right: 96, top: 150, width: 340, textAlign: 'right',
+        position: 'absolute', left: 120, top: 792, width: 880,
         opacity: rise(f, t(7.4), 16) * (1 - rise(f, t(10.4), 12)),
+        display: 'flex', alignItems: 'baseline', gap: 22,
       }}>
-        <div style={{ fontFamily: SANS, fontSize: 20, fontWeight: 700, color: C.gold, letterSpacing: 1.4 }}>
+        <span style={{ fontFamily: SANS, fontSize: 21, fontWeight: 700, color: C.gold, letterSpacing: 1.4 }}>
           页面上写明了
-        </div>
-        <div style={{ fontFamily: MONO, fontSize: 16.5, color: 'rgba(247,249,246,.8)', lineHeight: 1.8, marginTop: 10 }}>
-          model DeepSeek-V3<br />quoteMatch full<br />at 2026-11-08
-        </div>
+        </span>
+        <span style={{ fontFamily: MONO, fontSize: 21, color: 'rgba(247,249,246,.78)', letterSpacing: 0.4 }}>
+          model DeepSeek-V3 · quoteMatch full · at 2026-11-08
+        </span>
       </div>
     </AbsoluteFill>
   );

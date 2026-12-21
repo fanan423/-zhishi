@@ -13,11 +13,11 @@ export const Scene10Bound: React.FC<{ dur: number }> = ({ dur }) => {
   const f = useCurrentFrame();
   const t = (s: number) => vt('s09', s);
 
+  /* 自查页整页只有 1200 CSS 高，固定第一屏（cy=351 → 0..702）：
+   * 「本次自查通过」汇总卡 + 三条铁律 R1/R2/R3 全在屏内。 */
   const cam: CamKey[] = [
-    { frame: 0, cx: 195, cy: 280, zoom: 1.02 },
-    { frame: t(1.8), cx: 195, cy: 300, zoom: 1.08 },
-    { frame: t(4.4), cx: 195, cy: 480, zoom: 1.12 },
-    { frame: dur, cx: 195, cy: 520, zoom: 1.14 },
+    { frame: 0, cx: 195, cy: 351, zoom: 1 },
+    { frame: dur, cx: 195, cy: 351, zoom: 1 },
   ];
 
   const no = ['教务后台', '课表', '成绩', '学籍'];
@@ -34,8 +34,8 @@ export const Scene10Bound: React.FC<{ dur: number }> = ({ dur }) => {
         cam={cam}
         frame={f}
         x={560}
-        y={596}
-        scale={1.36}
+        y={500}
+        scale={1.05}
         rotY={7}
         rotX={1}
         persp={2200}
